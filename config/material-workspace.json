@@ -120,22 +120,22 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "cc83202a8487d0017db54dd299a4146653d2511f534bff049ea481aeeb0f960d",
-      "bytes": 4531,
+      "sha256": "37bf7541eee2e0d121b6831370a999144dd310775c95192addfbb33e3d0f00ce",
+      "bytes": 5403,
       "mode": 420,
       "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "8bf79293f67c21a49993dfe550dd912bca8b0a5e437d20a34f883dbbb555e1fc",
-      "bytes": 7920,
+      "sha256": "398e0b80a605f34825ce6b1c15fd55279988975fb14d55c3900786d8d6d604bb",
+      "bytes": 9664,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "430b3f0de22911eafbe45080dc49c6f7eb10e72594ba7ce0ccceff33579a9952",
-      "bytes": 5936,
+      "sha256": "253f38ba1157793144a4ae8f177bfa458adca921fc97775a24babec22c0a6004",
+      "bytes": 6808,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
     },
@@ -148,17 +148,18 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "7045172fbf49e8c6a8ad1b38ef8dcb93400345d673bba3021ea92c47621104fb",
-      "bytes": 2279,
+      "sha256": "c0542fb02bdfebbe24aa76b50855dd3617bf9fdc2098fb3b3caafe31be44968f",
+      "bytes": 2369,
       "mode": 420,
       "originalSha256": "0879d43fcd9879bd573ab98b5f0597d72a602549615f50b6dd3b111cf59f9eda"
     },
     {
       "path": ".gitmodules",
-      "sha256": "01bfddcdf18ba5160f132bd93f66dc0825863f4f2b535b2a3849785b998325d5",
-      "bytes": 888,
+      "sha256": "e7ebf6c5d25734e1739feed9a53fcf450db5a9ebe3ad160a9a87f0f56b23d768",
+      "bytes": 648,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "01bfddcdf18ba5160f132bd93f66dc0825863f4f2b535b2a3849785b998325d5"
     },
     {
       "path": "AGENTS.md",
@@ -169,10 +170,11 @@
     },
     {
       "path": "AIESP-MIGRATION.md",
-      "sha256": "36834ab2af4117ae1432f1527995a52239e390ce0ce5f667fda6b0feaae268be",
-      "bytes": 3856,
+      "sha256": "d9062cbd6861fbb73c31983224af7529ebc482cb0512b263bd8cb83e45bcd670",
+      "bytes": 4163,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "36834ab2af4117ae1432f1527995a52239e390ce0ce5f667fda6b0feaae268be"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -200,10 +202,11 @@
     },
     {
       "path": "MATERIAL-WORKSPACE.md",
-      "sha256": "02e3e01228e5f708cf1c195021a226b884825c45c2c89a56855995490cc83683",
-      "bytes": 1817,
+      "sha256": "7c3ddc44c24a322bee75d7bec8392db19950b86a38dd4cec0630d0277d658a60",
+      "bytes": 2283,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "02e3e01228e5f708cf1c195021a226b884825c45c2c89a56855995490cc83683"
     },
     {
       "path": "README.md",
@@ -1922,8 +1925,8 @@
     },
     {
       "path": "docs/platform/material-repository-layout.md",
-      "sha256": "1602bf35ada1efa0491f97aeabff118faf772fc22b4091082cd2a728ea106844",
-      "bytes": 10496,
+      "sha256": "7162c19d11516daee3749e12226dfc8a7bea01e743f430185b747c3840b2353e",
+      "bytes": 12269,
       "mode": 420,
       "originalSha256": "c3e88ed6703cdb591409750daa47018f999c951478305d85d478b0a0ed64a856"
     },
@@ -2702,6 +2705,13 @@
       "sha256": "86fe2ac1cdcb1c76e8ecfe5fa30a52c4fab3211a415d0b049012adeb5865b53b",
       "bytes": 5657,
       "mode": 420
+    },
+    {
+      "path": "docs/platform/private-validation.md",
+      "sha256": "157f8de2353180bd244ca82db73ff377bdcaa01daaa54a722ce2daffeda36615",
+      "bytes": 1837,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "docs/platform/public-network-relay.md",
@@ -14670,8 +14680,8 @@
     },
     {
       "path": "tools/material-workspace.py",
-      "sha256": "eea88918d60326e703347d46254e248ff114a9c421e7d646ad05b93972ded65f",
-      "bytes": 39095,
+      "sha256": "f7d890d4739ba6c36208d19e98458dc92cf1e8fb81d5895942048f4966076da4",
+      "bytes": 43451,
       "mode": 420,
       "originalSha256": "6a80060d0b1dded453d5d5584a17c8dd98a86138a339859dae48fc803b2671c5"
     },
@@ -17449,17 +17459,18 @@
     },
     {
       "path": "tools/test-material-workspace.py",
-      "sha256": "fb9bbf91afc968aac8ad38d7dd21b03231a449287c616cca55fd790ddfc72ae0",
-      "bytes": 28069,
+      "sha256": "610f1be1d089682cbf6d9db779a547c3222618ca23fd7edaf6c0d0f97064d16f",
+      "bytes": 34347,
       "mode": 420,
       "originalSha256": "3658d5b84688d5fdb816a7c43450c2f05f29ec64c62bae82f3b6313a8a6d0ce5"
     },
     {
       "path": "tools/test-migration-workflows.py",
-      "sha256": "bac5278b8491b1fc10b7bf27c5124afb2e5f67fe54fab2689a478e39768f2817",
-      "bytes": 3436,
+      "sha256": "5c04da5ca71c78f22aed2ca2521057d86addfe8d337a07493a9ba5acda2ef662",
+      "bytes": 5791,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "bac5278b8491b1fc10b7bf27c5124afb2e5f67fe54fab2689a478e39768f2817"
     },
     {
       "path": "tools/test-product-model-exporter.py",
