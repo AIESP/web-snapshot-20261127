@@ -32,7 +32,7 @@ const restored=createFirmwareHistory(()=>storage).list();assert.equal(restored.l
 const source=burnerHistoryFirmware(restored[0]).source;assert.equal(source.bootMode,'app-direct');
 assert.equal(h.remember({...item,bootMode:'unknown'}),false);
 const catalog={};for(const key of ['products','accessories','firmwares'])catalog[key]=JSON.parse(await readFile(new URL(`../web/platform/catalog/${key}.json`,import.meta.url))).items;
-const scene=createDefaultScene(catalog);scene.firmware=source;
+const scene=createDefaultScene(catalog,'m5stack-stopwatch');scene.firmware=source;
 assert.equal(validateScene(scene,catalog).valid,true);assert.equal(decodeScene(encodeScene(scene)).firmware.bootMode,'app-direct');
 await assert.rejects(()=>prepareFlashPlan({scene,catalog,fetchImpl:()=>{throw Error('must not fetch');}}),{code:'FLASH_LAYOUT'});
 scene.firmware={manifestUrl:'https://example.com/plan.json',bootMode:'app-direct'};assert.equal(validateScene(scene,catalog).valid,false);

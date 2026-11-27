@@ -13,6 +13,7 @@ import {validateFirmwareTargets} from './firmware-target.js';
 import {c5WifiDriverCompatIssue} from './c5-wifi-driver-compat.js';
 import {validateAssemblyShape} from './assembly.js';
 export const SCHEMA_VERSION = '1';
+export const DEFAULT_PRODUCT_ID = 'm5stack-k151';
 export const MAX_SCENE_BYTES = 64 * 1024;
 // Release metadata grows independently of portable scenes and private imports.
 // Source-backed product/revision profiles exceed 2 MiB; the expanded accessory
@@ -96,7 +97,7 @@ export async function loadCatalog() {
   const catalog=Object.fromEntries(entries);validateFirmwareTargets(catalog.products);return catalog;
 }
 
-export function createDefaultScene(catalog, productId = 'm5stack-stopwatch') {
+export function createDefaultScene(catalog, productId = DEFAULT_PRODUCT_ID) {
   const product = catalog.products.find(item => item.id === productId);
   if (!product) fail('UNKNOWN_PRODUCT', `Unknown product: ${productId}`);
   const buttons = product.controls.filter(isPressControl), explicit=buttons.filter(control=>control.defaultKeyCode);

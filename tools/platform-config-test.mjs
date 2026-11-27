@@ -26,7 +26,7 @@ finally { globalThis.fetch = originalFetch; }
 checks.push('public catalog envelope rejects documents beyond 8 MiB');
 function test(name, run) { run(); checks.push(name); }
 function has(result, code, kind = 'errors') { return result[kind].some(item => item.code === code); }
-function base() { return createDefaultScene(catalog); }
+function base() { return createDefaultScene(catalog, 'm5stack-stopwatch'); }
 function gps() { return {id: 'gps-1', catalogId: 'm5stack-gps-u032', parameters: {latitude: 31.2, longitude: 121.5}, wiring: {mode: 'logical', port: 'uart1'}}; }
 const memoryStorage = () => { const items = new Map(); return {getItem: key => items.get(key) ?? null, setItem: (key, value) => items.set(key, value)}; };
 
