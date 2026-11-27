@@ -15559,9 +15559,10 @@
     },
     {
       "path": "tools/platform-m5-unit-worker-test.mjs",
-      "sha256": "1a2935468050880b6dbaebb406d3b6e601bd644f67dc8565dd9e4d862514cb23",
-      "bytes": 12341,
-      "mode": 420
+      "sha256": "24f996059e00d9aad4feddade1db3a273373831ba17b4ba2b72d44551be552bf",
+      "bytes": 13160,
+      "mode": 420,
+      "originalSha256": "1a2935468050880b6dbaebb406d3b6e601bd644f67dc8565dd9e4d862514cb23"
     },
     {
       "path": "tools/platform-m5burner-captcha-test.mjs",
