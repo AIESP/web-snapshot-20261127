@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -74,6 +75,11 @@ class MaterialWorkspaceTests(unittest.TestCase):
 
     def module(self, identity):
         return self.core / workspace.module_path(identity)
+
+    def cli(self, *args):
+        return json.loads(subprocess.check_output(
+            [sys.executable, str(Path(__file__).with_name('material-workspace.py')), *args,
+             '--root', str(self.core)], text=True))
 
     def change_manifest(self, identity, change):
         path = self.module(identity) / 'manifest.json'
@@ -240,6 +246,189 @@ class MaterialWorkspaceTests(unittest.TestCase):
         self.json('tools/material-role-overrides.json', overrides)
         with self.assertRaisesRegex(ValueError, 'absent product'):
             workspace.inventory(self.source, records)
+
+
+    def test_ten_hidden_stamp_skus_round_trip_under_canonical_controllers(self):
+        pairs = {
+            'm5stack-s007-pin127': 'm5stack-s007', 'm5stack-s007-pin254': 'm5stack-s007',
+            'm5stack-s007-pin127-v033': 'm5stack-s007-v033',
+            'm5stack-s007-pin254-v033': 'm5stack-s007-v033',
+            'm5stack-s015-dip': 'm5stack-s015', 'm5stack-s016-dip': 'm5stack-s016',
+            'm5stack-k051-b': 'm5stack-c050-b', 'm5stack-k051': 'm5stack-c050-b',
+            'm5stack-k056': 'm5stack-c056-b', 'm5stack-k122': 'm5stack-c122-b'}
+        products = json.loads((self.source / 'web/platform/catalog/products.json').read_text())
+        additions = []
+        for identity in sorted(set(pairs.values()) | set(pairs) | {'m5stack-c148', 'm5stack-k148'}):
+            item = {'id': identity, 'manufacturer': 'M5Stack', 'name': identity,
+                    'knowledgeUrl': './knowledge/' + identity + '.json',
+                    'runtime': {'board': identity, 'status': 'partial'},
+                    'sources': [{'url': 'https://example.invalid/' + identity, 'fetchedAt': '2026-11-04T00:00:00Z'}],
+                    'model': {'url': './assets/' + identity + '/model.json'},
+                    'defaultFirmwareId': identity + '-firmware', 'firmwareTargetId': identity}
+            if identity in pairs:
+                item.update(pickerVisible=False, visualVariantOf=pairs[identity])
+            elif identity == 'm5stack-k148':
+                item['visualVariantOf'] = 'm5stack-c148'
+            additions.append(item)
+            self.json(f'web/platform/assets/{identity}/model.json', {'binary': 'geometry.bin', 'parts': []})
+            self.put(f'web/platform/assets/{identity}/geometry.bin', identity.encode())
+            self.put(f'web/platform/assets/{identity}/source.step', ('source ' + identity).encode())
+            self.json(f'web/platform/knowledge/{identity}.json', {'id': identity, 'sources': item['sources']})
+        products['items'].extend(additions)
+        self.json('web/platform/catalog/products.json', products)
+        self.git('add', '.')
+        self.git('commit', '-qm', 'fixture exact Stamp appearances')
+        destination = self.base / 'variants'
+        report = workspace.export_workspace(self.source, destination)
+        core = destination / 'core'
+        brand = next(item for item in report['brands'] if item['id'] == 'm5stack')
+        self.assertEqual((brand['controllers'], brand['accessories'], brand['visualVariants']), (10, 1, 10))
+        for kind in ('runtime', 'sources'):
+            module = core / 'materials/m5stack' / kind
+            owners = json.loads((module / 'shared/model-owners.json').read_text())
+            for original in additions:
+                identity = original['id']
+                if identity not in pairs:
+                    self.assertTrue((module / 'controllers' / identity / 'index.json').is_file())
+                    continue
+                self.assertFalse((module / 'controllers' / identity).exists())
+                self.assertFalse((module / 'accessories' / identity).exists())
+                parent = json.loads((module / 'controllers' / pairs[identity] / 'index.json').read_text())
+                variant = next(item for item in parent['visualVariants'] if item['id'] == identity)
+                for field in ('id', 'runtime', 'sources', 'model', 'knowledgeUrl', 'firmwareTargetId', 'defaultFirmwareId'):
+                    self.assertEqual(variant[field], original[field])
+                self.assertIn(identity, variant['assetFolders'])
+                self.assertIn(identity, parent['assetFolders'])
+                self.assertEqual(owners[identity], [{'brand': 'm5stack', 'role': 'controllers',
+                                  'id': pairs[identity], 'sourceProductId': identity, 'variantId': identity}])
+        workspace.assemble(core, 'runtime')
+        self.assertTrue(workspace.verify(core, 'runtime')['allBytesAndModesVerified'])
+        workspace.assemble(core, 'full')
+        self.assertTrue(workspace.verify(core, 'full')['allBytesAndModesVerified'])
+        self.assertEqual((core / 'web/platform/catalog/products.json').read_bytes(),
+                         (self.source / 'web/platform/catalog/products.json').read_bytes())
+        for identity in pairs:
+            for filename in ('model.json', 'geometry.bin', 'source.step'):
+                relative = f'web/platform/assets/{identity}/{filename}'
+                self.assertEqual((core / relative).read_bytes(), (self.source / relative).read_bytes())
+
+    def test_hidden_variant_requires_a_same_brand_canonical_controller(self):
+        catalog = json.loads((self.source / 'web/platform/catalog/products.json').read_text())
+        product = catalog['items'][0]
+        product.update(pickerVisible=False, visualVariantOf='m5stack-u202')
+        self.json('web/platform/catalog/products.json', catalog)
+        records = [{'path': row.decode()} for row in self.git('ls-files', '-z').split(b'\0') if row]
+        with self.assertRaisesRegex(ValueError, 'canonical same-brand controller'):
+            workspace.inventory(self.source, records)
+
+    def test_extensionless_rights_round_trip_without_any_source_modules(self):
+        names = {'lilygo-t-beam-v1-2': 'NOTICE', 'lilygo-t-display-s3': 'LICENSE',
+                 'lilygo-ttgo-t-display': 'LICENSE', 'lilygo-copying': 'COPYING',
+                 'lilygo-rights': 'RIGHTS', 'lilygo-copyright': 'Copyright'}
+        catalog = json.loads((self.source / 'web/platform/catalog/products.json').read_text())
+        for identity, rights in names.items():
+            catalog['items'].append({'id': identity, 'manufacturer': 'LILYGO', 'name': identity,
+                                     'model': {'url': './assets/' + identity + '/model.json'}})
+            self.json(f'web/platform/assets/{identity}/model.json', {'binary': 'geometry.bin', 'parts': []})
+            self.put(f'web/platform/assets/{identity}/geometry.bin', b'rights-bearing geometry')
+            self.put(f'web/platform/assets/{identity}/{rights}', 'Original rights for ' + identity + '\n')
+            self.put(f'web/platform/assets/{identity}/source.step', b'optional original CAD')
+        self.json('web/platform/catalog/products.json', catalog)
+        self.git('add', '.')
+        self.git('commit', '-qm', 'fixture extensionless rights')
+        destination = self.base / 'rights'
+        workspace.export_workspace(self.source, destination)
+        core = destination / 'core'
+        for brand in workspace.BRANDS:
+            sources = core / workspace.module_path(brand + '-sources')
+            sources.rename(sources.with_name('unavailable-sources'))
+        workspace.assemble(core, 'runtime')
+        self.assertTrue(workspace.verify(core, 'runtime')['allBytesAndModesVerified'])
+        for identity, rights in names.items():
+            relative = f'web/platform/assets/{identity}/{rights}'
+            self.assertEqual((core / relative).read_bytes(), (self.source / relative).read_bytes())
+            self.assertFalse((core / f'web/platform/assets/{identity}/source.step').exists())
+
+    def test_explicit_core_refresh_preserves_provenance_and_strict_verification(self):
+        workspace.assemble(self.core, 'full')
+        lock_path = self.core / workspace.LAYOUT
+        before = json.loads(lock_path.read_text())
+        old = {item['path']: item for item in before['coreFiles']}
+        (self.core / 'README.md').write_text('Intentional new core documentation\n')
+        (self.core / '.gitignore').write_text((self.core / '.gitignore').read_text() + '\n# Intentional new rule\n')
+        (self.core / 'tools/run.sh').chmod(0o644)
+        with self.assertRaisesRegex(ValueError, 'hash mismatch'):
+            workspace.verify(self.core, 'full')
+        result = workspace.refresh_core_lock(self.core)
+        self.assertEqual({item['path'] for item in result['changes']}, {'.gitignore', 'README.md', 'tools/run.sh'})
+        updated = json.loads(lock_path.read_text())
+        self.assertEqual(updated['modules'], before['modules'])
+        self.assertEqual(updated['sourceCommit'], before['sourceCommit'])
+        records = {item['path']: item for item in updated['coreFiles']}
+        self.assertEqual(records['README.md']['originalSha256'], old['README.md']['sha256'])
+        self.assertEqual(records['tools/run.sh']['mode'], 0o644)
+        (self.core / 'README.md').write_text('Second intentional core edit\n')
+        self.assertEqual(self.cli('refresh-core-lock')['changedCoreFiles'], 1)
+        records = {item['path']: item for item in json.loads(lock_path.read_text())['coreFiles']}
+        self.assertEqual(records['README.md']['originalSha256'], old['README.md']['sha256'])
+        self.assertEqual(records['.gitignore']['originalSha256'], old['.gitignore']['originalSha256'])
+        self.assertTrue(workspace.verify(self.core, 'full')['allBytesAndModesVerified'])
+        before_noop = lock_path.read_bytes()
+        self.assertEqual(workspace.refresh_core_lock(self.core)['changedCoreFiles'], 0)
+        self.assertEqual(lock_path.read_bytes(), before_noop)
+
+    def test_core_refresh_does_not_bless_corrupt_material_objects_manifests_or_aliases(self):
+        workspace.assemble(self.core, 'full')
+        (self.core / 'README.md').write_text('Pending legitimate core edit\n')
+        lock_path = self.core / workspace.LAYOUT
+        original_lock = lock_path.read_bytes()
+        manifest_path = self.module('waveshare-sources') / 'manifest.json'
+        manifest = json.loads(manifest_path.read_text())
+        entry = next(item for item in manifest['files'] if item['path'].endswith('/source.step'))
+        obj = self.module(entry['storage']['module']) / entry['storage']['path']
+        alias = self.core / entry['path']
+        index = self.module('m5stack-runtime') / 'controllers/m5stack-u202/index.json'
+        for path in (obj, alias, manifest_path, index):
+            with self.subTest(path=path.relative_to(self.core)):
+                original = path.read_bytes()
+                path.write_bytes(b'corrupt material bytes')
+                with self.assertRaises(ValueError):
+                    workspace.refresh_core_lock(self.core)
+                self.assertEqual(lock_path.read_bytes(), original_lock)
+                path.write_bytes(original)
+        self.assertEqual(workspace.refresh_core_lock(self.core)['changedCoreFiles'], 1)
+        self.assertTrue(workspace.verify(self.core, 'full')['allBytesAndModesVerified'])
+
+    def test_core_refresh_explicit_additions_reject_payload_generated_and_self_paths(self):
+        new_path = self.core / 'tools/new-core-helper.py'
+        new_path.write_text('print("new core implementation")\n')
+        result = self.cli('refresh-core-lock', '--add-core', 'tools/new-core-helper.py')
+        self.assertEqual(result['changes'][0]['kind'], 'added')
+        self.assertNotIn('originalSha256', result['changes'][0])
+        lock_path = self.core / workspace.LAYOUT
+        new_record = next(item for item in json.loads(lock_path.read_text())['coreFiles']
+                          if item['path'] == 'tools/new-core-helper.py')
+        self.assertTrue(new_record['addedAfterImport'])
+        for name in (workspace.LAYOUT, 'materials/m5stack/runtime/README.md',
+                     'archives/research-evidence/README.md', 'target/generated.bin',
+                     'web/platform/assets/anything/geometry.bin', 'docs/research/new-evidence.json'):
+            with self.subTest(name=name):
+                previous = lock_path.read_bytes()
+                with self.assertRaisesRegex(ValueError, 'material, generated, archive or self'):
+                    workspace.refresh_core_lock(self.core, [name])
+                self.assertEqual(lock_path.read_bytes(), previous)
+        with self.assertRaisesRegex(ValueError, 'new, unique'):
+            workspace.refresh_core_lock(self.core, ['tools/new-core-helper.py'])
+        workspace.assemble(self.core, 'full')
+        self.assertTrue(workspace.verify(self.core, 'full')['allBytesAndModesVerified'])
+
+    def test_core_refresh_requires_all_original_material_modules(self):
+        sources = self.module('waveshare-sources')
+        sources.rename(sources.with_name('unavailable-sources'))
+        original = (self.core / workspace.LAYOUT).read_bytes()
+        with self.assertRaisesRegex(ValueError, 'Missing material module'):
+            workspace.refresh_core_lock(self.core)
+        self.assertEqual((self.core / workspace.LAYOUT).read_bytes(), original)
 
 
 if __name__ == '__main__':

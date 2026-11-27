@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Export a tracked snapshot into a small core and optional material repositories.
+"""Export and maintain the AIESP core with one material repository per brand.
 
-No Git history, remotes, submodule registrations or input files are changed.
+Export never changes Git history, remotes, submodules or source files. The
+explicit refresh-core-lock command only updates the reviewed core receipt.
 Materialize legacy paths before using the unchanged static site/model builders.
 """
 import argparse
@@ -124,6 +125,7 @@ def inventory(root, records):
     if overrides.get('schemaVersion') != 1:
         raise ValueError('Unsupported material role overrides')
     product_ids = set()
+    visual_variants = []
     live = set()
     for catalog, role in [('products', 'controllers'), ('accessories', 'accessories')]:
         items = json.loads((root / f'web/platform/catalog/{catalog}.json').read_text())['items']
@@ -156,12 +158,37 @@ def inventory(root, records):
                       'catalog': f'web/platform/catalog/{catalog}.json', 'assetFolders': sorted(owned),
                       'knowledgeUrl': item.get('knowledgeUrl'), 'catalogRoles': item.get('catalogRoles'),
                       'materialRoles': roles, 'roleBasis': override or {'basis': 'Existing catalog membership'}}
+            # Keep exact-SKU provenance and firmware identity in nested entries as
+            # well as in the canonical core catalog. These are not inherited by
+            # the parent when an appearance is grouped below it.
+            for field in ('pickerVisible', 'visualVariantOf', 'runtime', 'sources', 'model',
+                          'firmwareTargetId', 'defaultFirmwareId', 'firmwareReferenceIds'):
+                if field in item:
+                    entity[field] = item[field]
+            if catalog == 'products' and item.get('pickerVisible') is False and item.get('visualVariantOf'):
+                if roles != ['controllers']:
+                    raise ValueError('Hidden visual variant must retain its controller role: ' + identity)
+                visual_variants.append((brand, entity))
             for material_role in roles:
                 entities[brand][material_role].append(entity)
                 for folder in owned:
                     owners[folder].append({'brand': brand, 'role': material_role, 'id': identity})
     if not set(overrides['products']).issubset(product_ids):
         raise ValueError('Material role override references an absent product')
+    variant_ids = {entity['id'] for _, entity in visual_variants}
+    for brand, variant in visual_variants:
+        parent_id = variant['visualVariantOf']
+        parents = [entity for entity in entities[brand]['controllers'] if entity['id'] == parent_id]
+        if len(parents) != 1 or parent_id in variant_ids:
+            raise ValueError('Hidden visual variant needs a canonical same-brand controller: ' + variant['id'])
+        parent = parents[0]
+        parent.setdefault('visualVariants', []).append(variant)
+        parent['assetFolders'] = sorted(set(parent['assetFolders']) | set(variant['assetFolders']))
+        entities[brand]['controllers'].remove(variant)
+        for folder in variant['assetFolders']:
+            for owner in owners[folder]:
+                if owner['brand'] == brand and owner['role'] == 'controllers' and owner['id'] == variant['id']:
+                    owner.update(id=parent_id, sourceProductId=variant['id'], variantId=variant['id'])
     for identity, override in overrides['products'].items():
         accessory_id = override.get('accessoryId')
         if accessory_id is None:
@@ -246,7 +273,8 @@ def classify(record, info):
     folder = path.split('/')[3]
     brand = info['folderBrands'][folder]
     name = PurePosixPath(path).name
-    runtime = path in info['live'] or bool(re.search(r'\.(?:json(?:\.gz)?|md|txt|svg)$', name, re.I))
+    rights = bool(re.fullmatch(r'(?:licen[cs]e|notice|copying|copyright|rights)(?:[._-].*)?', name, re.I))
+    runtime = path in info['live'] or rights or bool(re.search(r'\.(?:json(?:\.gz)?|md|txt|svg)$', name, re.I))
     if folder in info['reviewImages'] and re.search(r'\.(?:png|jpe?g|webp|svg)$', name, re.I):
         runtime = True
     if name == 'model-plan.json':
@@ -280,11 +308,38 @@ def module_readme(module):
         return '# Research and verification archive\n\nOptional retained research/evidence; no Git history or local download caches.\nRestore logical paths with `material-workspace.py assemble --profile full`.\n'
     brand, kind = module.rsplit('-', 1)
     return (f'# {BRANDS[brand]["name"]} {kind}\n\n'
+            'This module is part of the AIESP brand repository containing both `runtime/` and `sources/`.\n'
             'Controllers and accessories have separate indexes, including empty reserved directories.\n'
+            'Hidden mechanical SKUs remain controller `visualVariants`; exact product and firmware IDs are preserved.\n'
             'A programmable accessory can appear in both indexes without copying its model.\n'
             '`manifest.json` maps original paths to SHA-256-pinned local objects. Identical bytes are stored once per brand; '
             'source manifests may refer to the matching runtime module. Original URLs, rights and evidence bytes are preserved.\n'
             'Use the core assembly tool; objects are not executable product plug-ins.\n')
+
+
+def material_workspace_readme():
+    return ('# AIESP material workspace\n\n'
+            'The AIESP/web core mounts one pinned Git submodule per brand at `materials/<brand>`. '
+            'Each brand repository contains `runtime/` and `sources/`; '
+            '`archives/research-evidence` is a separate pinned archive submodule. '
+            'The module IDs and manifest paths in `config/material-workspace.json` remain stable.\n\n'
+            'After cloning, run `git submodule update --init --recursive`. '
+            'Before serving `web/`, run `python3 tools/material-workspace.py assemble --profile runtime`. '
+            'Before rebuilding models or running the complete validation suite, assemble `--profile full`. '
+            'Check the result with `python3 tools/material-workspace.py verify --profile full`.\n\n'
+            'Core catalogs, emulator implementations, adapters and tests remain in the core. '
+            'Brand controller, accessory and shared indexes reference those catalogs; hidden mechanical SKUs '
+            'are retained under their parent controller as `visualVariants`, without changing product or firmware IDs.\n\n'
+            'After an intentional change to a file already listed in `coreFiles`, run '
+            '`python3 tools/material-workspace.py refresh-core-lock` and review its change list and lock diff. '
+            'This requires every material module, verifies its original payload, preserves `originalSha256`, '
+            'and updates only current core bytes, hashes and modes. It does not accept changed material manifests '
+            'or repair damaged objects. Commit the reviewed lock with the core edit; `verify` stays strict.\n\n'
+            'Register a new core file explicitly with `refresh-core-lock --add-core <path>` (repeatable). '
+            'New entries are marked `addedAfterImport`; they have no imported-source receipt. '
+            'Material, archive, generated-output and lock-self paths are rejected.\n\n'
+            'See [the repository layout and maintenance workflow](docs/platform/material-repository-layout.md) '
+            'for source preservation, submodule updates and export instructions.\n')
 
 
 def bootstrap_workflow(data):
@@ -372,6 +427,13 @@ def export_workspace(root, destination):
     report = {'schemaVersion': 1, 'sourceCommit': commit, 'sourceFiles': len(records),
               'sourceBytes': sum(r['bytes'] for r in records), 'brands': [], 'modules': []}
     for brand, roles in info['entities'].items():
+        brand_root = core / 'materials' / brand
+        brand_root.mkdir(parents=True, exist_ok=True)
+        (brand_root / 'README.md').write_text(
+            f'# AIESP {BRANDS[brand]["name"]} materials\n\n'
+            'One brand repository contains the `runtime/` and `sources/` modules. '
+            'AIESP/web pins this repository at `materials/' + brand + '`. '
+            'Keep module IDs and manifests stable; use the core assembly tool to restore logical paths.\n')
         for kind in ('runtime', 'sources'):
             location = core / module_path(brand + '-' + kind)
             for role, entities in roles.items():
@@ -382,10 +444,12 @@ def export_workspace(root, destination):
                     f'# {BRANDS[brand]["name"]} {role}\n\n'
                     f'{len(entities)} current catalog entries. This directory is reserved even when empty.\n'
                     'Catalog role is preserved; presence here does not establish firmware or physical compatibility.\n')
-            shared = {folder: info['owners'].get(folder, []) for folder, owner in info['folderBrands'].items() if owner == brand}
+            shared = {folder: info['owners'].get(folder, []) for folder, owner in sorted(info['folderBrands'].items()) if owner == brand}
             write_json(location / 'shared' / 'model-owners.json', shared)
         report['brands'].append({'id': brand, 'name': BRANDS[brand]['name'],
                                  'controllers': len(roles['controllers']), 'accessories': len(roles['accessories']),
+                                 'visualVariants': sum(len(entity.get('visualVariants', [])) for entity in roles['controllers']),
+                                 'internalFirmwareTargets': sum(len(entity.get('internalFirmwareTargets', [])) for entity in roles['accessories']),
                                  'assetFolders': sum(owner == brand for owner in info['folderBrands'].values())})
     module_config = []
     for module, manifest in modules.items():
@@ -436,14 +500,7 @@ def export_workspace(root, destination):
     report['intentionalCoreOverlays'] = overlays
     report['freshIndexIgnoreExceptions'] = exceptions
     report['preservation'] = 'All tracked source bytes and modes are mapped. Root ignore/CI overlays are explicit. No history, ignored cache, firmware download or untracked work is exported.'
-    (core / 'MATERIAL-WORKSPACE.md').write_text(
-        '# Material workspace\n\nThis is a local snapshot for a future new core repository. No repositories or remotes were initialized.\n\n'
-        'Before serving `web/`: `python3 tools/material-workspace.py assemble --profile runtime`.\n'
-        'Before the existing complete validation/rebuild suite: `python3 tools/material-workspace.py assemble --profile full`.\n'
-        'Verify: `python3 tools/material-workspace.py verify --profile full`.\n\n'
-        'Core catalogs, emulator implementations, adapters and tests remain in the core. Every brand has controller, accessory and shared indexes.\n'
-        'The payload folders are ignored by the prospective core. Publish chosen material repositories separately, then register real submodules at the paths in `config/material-workspace.json`. '
-        'Their remote URLs and commit pins must be real before initializing/publishing the new total repository. See `docs/platform/material-repository-layout.md`.\n')
+    (core / 'MATERIAL-WORKSPACE.md').write_text(material_workspace_readme())
     generated = [core / LAYOUT, core / 'MATERIAL-WORKSPACE.md']
     report['generatedCoreBytes'] = sum(path.stat().st_size for path in generated)
     report['coreCandidateBytes'] = report['coreTrackedPayloadBytes'] + report['generatedCoreBytes']
@@ -545,20 +602,87 @@ def verify(root, profile):
             'allBytesAndModesVerified': True, 'sourceCommit': layout['sourceCommit']}
 
 
+def core_path(root, name):
+    path = safe_path(root, name)
+    if (name == LAYOUT or name.startswith((ASSETS, KNOWLEDGE) + ARCHIVES) or
+            PurePosixPath(name).parts[0] in ('.git', '.butler', 'materials', 'archives',
+                                           'target', 'output', 'dist', 'node_modules')):
+        raise ValueError('Core lock cannot include material, generated, archive or self paths: ' + name)
+    if not path.is_file():
+        raise ValueError('Core lock needs an existing regular file: ' + name)
+    return path
+
+
+def refresh_core_lock(root, add_core=()):
+    # A core edit must not bless changes to manufacturer bytes, module manifests,
+    # indexes or any already-assembled alias. Missing aliases can be assembled
+    # afterwards; all original objects are required even for this core-only edit.
+    layout, entries = load_workspace(root, 'full')
+    checked = set()
+    for entry, source in entries:
+        identity = (source, entry['sha256'], entry['bytes'])
+        if identity not in checked:
+            checked_file(source, entry)
+            checked.add(identity)
+        target = safe_path(root, entry['path'])
+        if target.exists():
+            checked_file(target, entry)
+            if target.stat().st_mode & 0o777 != entry['mode']:
+                raise ValueError('Assembled executable mode mismatch: ' + entry['path'])
+    names = [entry['path'] for entry in layout['coreFiles']]
+    if len(names) != len(set(names)):
+        raise ValueError('Duplicate core lock paths')
+    if len(add_core) != len(set(add_core)) or set(names) & set(add_core):
+        raise ValueError('--add-core needs new, unique core paths')
+    changes = []
+    refreshed = []
+    for entry in layout['coreFiles']:
+        path = core_path(root, entry['path'])
+        current = {'sha256': digest(path.read_bytes()), 'bytes': path.stat().st_size,
+                   'mode': path.stat().st_mode & 0o777}
+        previous = {key: entry[key] for key in current}
+        updated = dict(entry)
+        if current != previous:
+            updated.setdefault('originalSha256', entry['sha256'])
+            updated.update(current)
+            changes.append({'path': entry['path'], 'kind': 'updated', 'previous': previous,
+                            'current': current, 'originalSha256': updated['originalSha256']})
+        refreshed.append(updated)
+    for name in add_core:
+        path = core_path(root, name)
+        current = {'sha256': digest(path.read_bytes()), 'bytes': path.stat().st_size,
+                   'mode': path.stat().st_mode & 0o777}
+        refreshed.append({'path': name, **current, 'addedAfterImport': True})
+        # New core files have no receipt in the imported source snapshot.
+        changes.append({'path': name, 'kind': 'added', 'current': current})
+    if changes:
+        layout['coreFiles'] = sorted(refreshed, key=lambda entry: entry['path'])
+        write_json(safe_path(root, LAYOUT), layout)
+    return {'sourceCommit': layout['sourceCommit'], 'profile': 'full',
+            'verifiedMaterialFiles': len(entries), 'changedCoreFiles': len(changes), 'changes': changes}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['export', 'assemble', 'verify'])
+    parser.add_argument('command', choices=['export', 'assemble', 'verify', 'refresh-core-lock'])
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--destination', type=Path)
-    parser.add_argument('--profile', choices=['runtime', 'full'], default='runtime')
+    parser.add_argument('--profile', choices=['runtime', 'full'], default='runtime',
+                        help='assemble/verify profile; refresh-core-lock always checks full')
+    parser.add_argument('--add-core', action='append', default=[], metavar='PATH',
+                        help='explicitly register a new core file with refresh-core-lock (repeatable)')
     args = parser.parse_args()
     root = args.root.resolve()
+    if args.add_core and args.command != 'refresh-core-lock':
+        parser.error('--add-core is only supported by refresh-core-lock')
     if args.command == 'export':
         if args.destination is None:
             parser.error('export requires --destination (a new, non-existing directory)')
         result = export_workspace(root, args.destination.resolve())
     elif args.command == 'assemble':
         result = assemble(root, args.profile)
+    elif args.command == 'refresh-core-lock':
+        result = refresh_core_lock(root, args.add_core)
     else:
         result = verify(root, args.profile)
     print(json.dumps(result, ensure_ascii=False, indent=2))

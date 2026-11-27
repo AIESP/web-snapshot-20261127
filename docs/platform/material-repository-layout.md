@@ -1,92 +1,107 @@
-# 核心仓库与厂商素材目录
+# AIESP 核心与厂商素材维护
 
-当前先在本地导出可核验的拆分草稿。既有工作区、未合并分支、Git 历史和远端均保留；不自动创建新仓库，不发布 submodule，不部署网站。
+`AIESP/web` 保存模拟器、板级实现、平台 UI/API、目录、工具与测试。每个品牌使用一个独立素材仓库，作为 `materials/<brand>` 下的真实 Git submodule；一个品牌仓库同时包含 `runtime/` 和 `sources/`。通用研究与验证资料使用独立的 `archives/research-evidence` submodule。
 
-## 目录边界
+`.gitmodules` 记录实际仓库地址，核心 Git 的 `160000` 条目固定素材提交；`config/material-workspace.json` 另行固定 module 清单 SHA-256。两层固定都需要审阅。仓库名是 `AIESP/<brand>`，品牌包括 `waveshare`、`m5stack`、`seeed`、`lilygo`、`cloudzao`、`espressif` 和 `common`；归档仓库为 `AIESP/research-evidence`。实际提交以核心仓库中的 submodule 指针为准。
+
+## 目录与职责
 
 ```text
-export/
-  split-report.json
-  core/                              # 将来新建的总仓库
-    emu-core/ esp-periph/ esp32*/ ...  # 模拟器、公共外设、板级实现
-    web/platform/                    # UI、运行 API、配件行为与总目录
-    tools/ tests/ skills/ ...
-    config/material-workspace.json   # 素材路径、清单 hash、原始文件收据
-    materials/
-      waveshare/                     # 其余各厂商使用相同结构
-        runtime/                     # 推荐独立 Git / submodule
-          controllers/<id>/index.json
-          accessories/<id>/index.json
-          shared/model-owners.json
-          models/<asset-id>/model.json
-          knowledge/
-          objects/                   # 几何、贴图、照片；SHA-256 命名
-          manifest.json
-        sources/                     # 可选重建资料 Git / submodule
-          controllers/<id>/index.json
-          accessories/<id>/index.json
-          shared/model-owners.json
-          models/<asset-id>/model-plan.json
-          objects/                   # CAD、原包和非运行用照片
-          manifest.json
-      m5stack/ seeed/ lilygo/ cloudzao/ espressif/ common/
-    archives/research-evidence/       # 可选研究与验证归档 Git / submodule
+AIESP/web/
+  emu-core/ esp-periph/ esp32*/ ...  # 模拟器、公共外设、板级实现
+  web/platform/                    # UI、运行 API、配件行为和总目录
+  tools/ tests/ skills/ ...
+  config/material-workspace.json   # module 清单 hash、原始/当前 core 收据
+  materials/
+    m5stack/                       # 一个品牌仓库、一个 submodule
+      README.md
+      runtime/                     # m5stack-runtime module
+        controllers/<id>/index.json
+        accessories/<id>/index.json
+        shared/model-owners.json
+        models/<asset-id>/model.json
+        knowledge/
+        objects/                   # 几何、贴图、照片；SHA-256 命名
+        manifest.json
+      sources/                     # m5stack-sources module
+        controllers/<id>/index.json
+        accessories/<id>/index.json
+        shared/model-owners.json
+        models/<asset-id>/model-plan.json
+        objects/                   # CAD、原包和非运行用照片
+        manifest.json
+    waveshare/ seeed/ lilygo/ cloudzao/ espressif/ common/
+  archives/research-evidence/       # 独立归档仓库、一个 submodule
 ```
 
-每个品牌的运行包和来源包都有 `controllers/`、`accessories/`、`shared/`，没有已收录配件时也保留目录和说明。归类依据现有 `products.json`、`accessories.json` 以及有来源依据的 `tools/material-role-overrides.json`，不根据名称中的 Unit、Module 或是否有 CPU 猜测身份。`products` 目录也不直接等于主控：T-Radar 明确归入外接配件；Watch-Keyboard-C3 同时保留 MCU 调试入口与配件素材索引。既有运行时目录与支持范围不因此改变。
+品牌仓库边界不等于 module 边界。`m5stack-runtime`、`m5stack-sources` 等既有 module ID、路径、`manifest.json`、依赖关系及装配接口保持不变；不能在 `materials/m5stack/runtime` 和 `sources` 下再分别注册 submodule。品牌仓库整体检出，`runtime` profile 只读取运行 module；如果本地确实没有来源或归档目录，运行装配仍可独立完成。
 
-主控与配件可以指向同一个模型。例如 Unit C6L U202 同时有独立产品与配件身份：分别保留目录索引和 `catalogRoles`，模型、来源和知识文件保存一份；不把已有固件或支持结论从一种身份复制到另一种。没有专属 3D 模型的配件仍有目录索引，不能用空目录表示已经完成外观适配。
+每个品牌的两个 module 均保留 `controllers/`、`accessories/`、`shared/` 索引，即使某类为空。实体索引引用核心目录，不是第二套产品定义。产品/配件 ID、固件选项、固件目标与兼容关系以核心 JSON 为准；模型素材的归类不会新增板级能力。
 
-配件的内部固件目标不必成为第二个主控或配件。例如 LCD U120 默认从配件入口使用，既有独立板型仅供内部固件调试；`tools/material-role-overrides.json` 的 `accessoryId` 将它并入已有配件索引的 `internalFirmwareTargets`，保留两组资产引用和来源，不重复计数。
+私人 DIY 定义、下载缓存、编译输出、用户 Flash/TF 数据不进入核心或素材仓库。静态发布只需要装配出的普通本地文件，继续支持 GitHub Pages 仓库子路径，不依赖符号链接、运行时 CDN 或动态代理。
 
-模型目录不是逐 SKU 复制：多个 SKU 的共同模型保留稳定 `asset-id`，`shared/model-owners.json` 记录所有引用者。原产品 ID、配件 ID、模型坐标、控制映射、知识来源及物理验证状态保持原值。
+## 主控、配件与衍生型号
 
-## 推荐的仓库边界
+归类依据现有 `products.json`、`accessories.json` 及有来源依据的 `tools/material-role-overrides.json`。不能依据 Unit、Module、CPU 或模型名称猜测身份。T-Radar 是外接配件；Watch-Keyboard-C3 同时保留 MCU 调试入口和配件素材索引。Unit C6L U202 的两种目录身份可以引用同一模型，不能据此复制固件兼容结论。
 
-| 内容 | 建议 |
-| --- | --- |
-| Waveshare、M5Stack、Seeed、LILYGO | 每家先分运行素材与重建资料两个仓库；来源包可按需检出 |
-| CloudZao、Espressif、通用素材 | 先保留独立目录；根据增长情况选择留在总仓库，或合并成较小的素材仓库 |
-| 大型研究、原始验证证据 | 独立归档仓库；核心保留说明、结果引用及还原工具 |
-| CPU、总线、公共外设、板级适配、UI、配件行为、验证工具 | 留在核心；按品牌拆这些实现带来的体积收益很小，且会增加联动 |
-| 产品/配件目录、固件选项与更新策略 | 此阶段继续以核心目录 JSON 为准；厂商包的实体索引只是引用，避免同时维护两份定义 |
-| 私人 DIY 定义、下载缓存、编译输出、用户 Flash/TF 数据 | 不进入素材包或新总仓库 |
+LCD U120 的独立产品身份是配件内部固件调试目标。角色覆盖表通过 `accessoryId` 将其并入 `m5stack-unit-lcd-u120` 的 `internalFirmwareTargets`，保留原产品 ID、目录来源、知识、运行配置和两组资产引用，不重复计为主控或配件。
 
-每个导出包当前是普通本地目录，尚无自己的 `.git`。上表是未来 Git 边界，不能把它描述成已经完成 submodule 注册。
+仅对产品同时满足 `pickerVisible === false` 且声明 `visualVariantOf` 的条目，将素材实体放入同品牌父主控的 `visualVariants`，不再生成独立 `controllers/<variant-id>/`。当前是 [Stamp 设备选择归并](stamp-picker-variants.md) 明确记录的 10 个机械 SKU 衍生款；它们仍属于主控，不能改列为配件。父主控必须是存在的、未继续归并的主控。`k148` 没有 `pickerVisible: false`，保持独立主控；仅有外观关联不构成归并条件。
 
-## 素材分层与去重
+`visualVariants` 保留每个原始 ID、catalog 路径、SKU、sources、runtime、模型、知识与固件引用。`shared/model-owners.json` 的 `id` 指向父主控，并通过 `sourceProductId`、`variantId` 标明原始衍生身份。父索引汇总关联的 `assetFolders`，原资产目录名、核心 catalog、旧分享链接与 API ID 均保留。导出源快照中的 M5Stack 统计应为 130 个主控、215 个配件，另完整保留 10 个 `visualVariants` 和 1 个内部固件目标；这不是运行支持数量。
 
-运行包包含模型加载需要的几何、贴图、参考照片、来源收据、许可和知识文件。现有审阅页明确提供的两个原始 STL 下载保留，避免破坏用户入口。来源包包含模型计划、厂家 CAD、原始 ZIP/RAR、以及网页不使用的资料。
+## 原始字节、许可与去重
 
-相同品牌内 SHA-256 完全相同的内容只存一份。来源包与运行包遇到相同内容时，优先存入运行包，来源清单引用它，使运行包无需检出来源包。不同品牌保持独立，避免为了很小的交叉去重建立隐含依赖。
+运行 module 包含加载模型所需的几何、贴图、参考照片、来源收据、许可和知识文件。`LICENSE`、`NOTICE`、`COPYING`、`COPYRIGHT`、`RIGHTS` 等无扩展名的权利声明也属于运行 module，不能因扩展名为空落入可选来源包。审阅页明确提供的原始 STL 下载继续保留。来源 module 保存模型计划、厂家 CAD、原始 ZIP/RAR 和页面不使用的资料。
 
-原始压缩包及解出的 CAD 存在语义上的重复，本轮保留其历史字节和收据；这与完全相同文件的去重分别统计。将来可以把能从固定原包精确恢复的 CAD 改为按需提取，但必须同时调整生成器和原件校验，不能直接删除副本。此阶段不重新网格化、不降低精度、不修改图片，也不改写来源时间或授权。
+同一品牌内 SHA-256 完全相同的内容只保存一份。来源与运行 module 共用内容时，优先放入运行 module，来源清单引用它；运行 module 不依赖来源 module。不同品牌保持独立。原始压缩包和解出的 CAD 即使语义重复，仍保留历史字节和收据，不能直接删去。导出与装配不重新网格化、不改变图片，不改写来源时间、授权、模型坐标或原始内容。
 
-## 导出与验证
-
-使用包括本地待整合更新的明确提交；导出器拒绝工作树内与该 HEAD 不同的已跟踪文件。它只导出该提交的文件，忽略 untracked、构建产物、补丁下载缓存和 `.git`。
+## 日常检出、装配与验证
 
 ```sh
-python3 tools/test-material-workspace.py
-python3 tools/material-workspace.py export --destination output/repository-split-new
-cd output/repository-split-new/core
+git clone --recurse-submodules https://github.com/AIESP/web.git
+cd web
+# 已有 checkout 更新后，也要同步核心固定的素材提交。
+git submodule update --init --recursive
 python3 tools/material-workspace.py assemble --profile runtime
 python3 tools/material-workspace.py verify --profile runtime
-# 执行既有模型重建与完整测试前，还原可选来源与证据。
+# 模型重建、完整测试和核心收据刷新需要全部来源与证据。
 python3 tools/material-workspace.py assemble --profile full
 python3 tools/material-workspace.py verify --profile full
 ```
 
-`runtime` 不需要来源和证据目录存在。`full` 会还原所有已归档逻辑路径，用于现有的离线模型重建和测试。两种配置都生成普通文件，不要求符号链接、运行时 CDN 或动态代理，网页仍可按仓库子路径静态部署。装配前先验证全部对象与既有目标，遇到本地修改立即停止，不覆盖未完成工作。
+装配将清单中的历史逻辑路径还原为普通文件。写入前先校验本 profile 的全部对象与既有目标；本地副本被改动时立即停止，不覆盖未完成工作。`verify` 始终严格检查当前 core 收据、清单、索引、对象、已装配字节和可执行位。逐字节通过不代表厂家固件或实物适配通过，运行和外观检查继续使用原有验收流程。
 
-导出的核心保留原始目录与文件名作为生成路径，模型加载器和现有重建工具无需同时大改。核心 `.gitignore` 排除素材包本体与装配结果，并为原本已跟踪、却会被新索引忽略的文件保留精确例外（例如文档 Logo PNG）；将来注册真实 submodule 后，核心仅记录其 Git 提交。导出核心内的 CI/Pages checkout 增加递归检出与装配；当前老仓库的 workflow 不受影响。
+## 修改核心与刷新收据
 
-验证层次：先逐文件校验所有原始字节和可执行位，再运行目录/schema 检查、模型加载与离线重建检查，最后检查完整静态发布目录。源几何与发布几何继续使用现有检查器逐字节比较。验证不代表每个厂家固件或实物适配通过。
+`sourceCommit` 是迁移源仓库的快照身份，不是新 `AIESP/web` 历史中的提交。`coreFiles` 记录当前核心文件的字节数、SHA-256 和 mode；对导入文件做有意修改后，必须显式刷新。第一次刷新时将旧 SHA 保存在 `originalSha256`，已有原始 SHA 永不改写。原始来源字节的对照和导出报告仍需保留，不能把刷新后的内容称为源快照的原始字节。
 
-## 将来建立新总仓库
+```sh
+# 修改目录元数据、README、工具或 CI 后执行。
+python3 tools/material-workspace.py refresh-core-lock
+# 新增核心文件必须逐个显式登记，不能自动把本地文件全部纳入。
+python3 tools/material-workspace.py refresh-core-lock --add-core tools/new-helper.py
+python3 tools/material-workspace.py verify --profile full
+git diff -- config/material-workspace.json
+```
 
-先把选定素材目录各自建立独立仓库，核对导出清单并取得真实远端 URL、提交 hash。然后在新核心的相应空挂载路径注册 submodule；草稿目录已有 payload，需先将其保存到素材仓库，再注册，不能覆盖它。
+命令输出每个文件的前后 hash、字节数、mode 与原始 SHA；无变更时不改写 lock。新增文件标记 `addedAfterImport: true`，没有导入源收据，不虚构 `originalSha256`；以后修改该文件时保留的原始 SHA 只代表其首次登记内容，不属于迁移源快照。命令只写 `config/material-workspace.json`，不会修改源文件、module 清单、索引或 payload。它始终先校验 **full** 素材以及所有已存在的装配副本；来源缺失、清单/index/hash 损坏或已有副本被改动时拒绝刷新。它不要求逻辑路径已全部装配，缺少的副本可以随后正常装配。
 
-例如，核心忽略了普通素材目录，注册时显式使用 `git submodule add --force <真实URL> materials/waveshare/runtime`；再通过 `git submodule status` 和核心索引中的 `160000` 项核对真实注册。保留 optional sources 和 archive 的挂载路径、版本以及装配配置。不要提交包含占位 URL 的 `.gitmodules`。
+`--add-core` 不接受素材、归档、已装配资产/知识、构建与输出目录或 lock 自身；目录也不能作为单个文件登记。提交时将核心改动和审阅后的 lock 放在同一提交。固件元数据更新机器人在保存目录后也执行相同刷新和严格验证，不能在 CI 中跳过 core 完整性检查。新增的生成说明等核心文档也应显式登记；lock 自身必须排除，避免自引用 hash。
 
-新总仓库可以从已校验的当前快照开始，不需要迁移旧历史。仍需在最终导出前逐个整合需要保留的本地更新；没有合并进选定提交的其他分支，不会凭空进入新仓库。旧仓库和未合并工作区继续保留，作为恢复与历史查询来源。
+## 更新素材仓库
+
+先在对应品牌仓库更新原始材料、索引和 module 清单，检查字节、来源、许可及具体产品验收，再提交并发布品牌仓库。回到核心，更新该品牌 submodule 指针及 `config/material-workspace.json` 中经审阅的 `manifestSha256`；核心刷新命令不会代替这一步，也不会自动接受素材清单变化。然后在干净装配目录还原并验证 full profile，运行相关目录、模型、平台与发布检查，将指针和 lock 一起提交。
+
+核心 `.gitignore` 排除普通素材 payload 和装配副本；真实 submodule 由核心 Git 索引固定。用 `git submodule status` 与 `git ls-files --stage materials archives/research-evidence` 核对注册，不把普通目录误当 submodule，不提交占位 URL，也不覆盖尚未保存的素材目录。
+
+## 从原始快照重新导出
+
+导出器只读取明确 HEAD 的已跟踪普通文件，拒绝脏的已跟踪文件；不读取旧历史、untracked、忽略缓存或 `.git`。迁移重导出使用已审核的源快照和新目标目录，不覆盖既有源仓库或已发布素材。可从当前工具位置指定另一个源 checkout：
+
+```sh
+python3 tools/test-material-workspace.py
+python3 tools/material-workspace.py export --root <源快照checkout> --destination <新目录>
+```
+
+导出结果为 `core/` 和 `split-report.json`，不会自行创建 Git 仓库、远端或 submodule。导出器仅在输出 core 中加入 `.gitignore` 和 CI/Pages 装配引导，输入仓库不变。迁移维护者先比对原始文件收据、角色与权利声明，再保存每品牌仓库及归档仓库，注册真实 submodule。应用已审核的核心迁移修改后，显式刷新当前 core 收据并保留原 SHA；不得在尚未比对原始字节时用刷新掩盖差异。新仓历史从快照开始，旧仓库和其他未合并工作区仍作为恢复与历史来源保留。
