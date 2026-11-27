@@ -2,6 +2,7 @@
 """Check the fresh-history material and fixed-snapshot deployment contracts."""
 from pathlib import Path
 import unittest
+import subprocess
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,20 +13,55 @@ class Workflows(unittest.TestCase):
         # BaseLoader preserves GitHub's `on` key (YAML 1.1 otherwise reads it as True).
         return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
-    def test_every_checkout_assembles_pinned_materials(self):
-        expected = {'ci.yml': 'full', 'pages.yml': 'full', 'check-firmware-update.yml': 'full', 'release.yml': 'runtime'}
-        for name, profile in expected.items():
+    def test_full_jobs_check_out_private_evidence_before_assembly(self):
+        archive_ref = '9ff82cb130ab75ff4301d8b8837e076eb69f29b9'
+        for name in ['ci.yml', 'pages.yml', 'check-firmware-update.yml']:
             with self.subTest(workflow=name):
-                workflow = self.workflow(name)
                 checkouts = 0
-                for job in workflow['jobs'].values():
+                for job in self.workflow(name)['jobs'].values():
                     steps = job.get('steps', [])
-                    for index, step in enumerate(steps):
-                        if step.get('uses', '').startswith('actions/checkout@'):
-                            checkouts += 1
-                            self.assertEqual(step['with']['submodules'], 'recursive')
-                            self.assertIn('material-workspace.py assemble --profile ' + profile, steps[index + 1]['run'])
+                    public = [(i, s) for i, s in enumerate(steps) if s.get('uses', '').startswith('actions/checkout@') and 'repository' not in s.get('with', {})]
+                    if not public:
+                        continue
+                    checkouts += 1
+                    self.assertEqual(len(public), 1)
+                    index, checkout = public[0]
+                    self.assertEqual(checkout['with']['submodules'], 'recursive')
+                    guard, archive, assembly = steps[index + 1:index + 4]
+                    self.assertEqual(guard['env']['MATERIAL_ARCHIVE_KEY_PRESENT'], "${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY != '' }}")
+                    self.assertIn('exit 1', guard['run'])
+                    self.assertIn('Fork pull requests do not receive', guard['run'])
+                    self.assertNotIn('secrets.', guard['run'])
+                    self.assertTrue(archive['uses'].startswith('actions/checkout@'))
+                    self.assertEqual(archive['with'], {
+                        'repository': 'AIESP/research-evidence',
+                        'ref': archive_ref,
+                        'path': 'archives/research-evidence',
+                        'ssh-key': '${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY }}',
+                        'persist-credentials': 'false',
+                    })
+                    self.assertIn('material-workspace.py assemble --profile full', assembly['run'])
                 self.assertGreater(checkouts, 0)
+
+    def test_private_guard_fails_without_credentials(self):
+        steps = self.workflow('pages.yml')['jobs']['build']['steps']
+        guard = next(s['run'] for s in steps if 'MATERIAL_ARCHIVE_KEY_PRESENT' in s.get('env', {}))
+        for value, expected in [('false', 1), ('', 1), ('true', 0)]:
+            with self.subTest(credential_present=value):
+                result = subprocess.run(['/bin/bash', '-c', guard], env={'MATERIAL_ARCHIVE_KEY_PRESENT': value}, capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, expected)
+                if expected:
+                    self.assertIn('::error::Full validation requires', result.stdout)
+                else:
+                    self.assertEqual(result.stdout, '')
+
+    def test_runtime_release_uses_only_public_materials(self):
+        workflow = self.workflow('release.yml')
+        steps = workflow['jobs']['build']['steps']
+        checkout = next(i for i, s in enumerate(steps) if s.get('uses', '').startswith('actions/checkout@'))
+        self.assertEqual(steps[checkout]['with']['submodules'], 'recursive')
+        self.assertIn('material-workspace.py assemble --profile runtime', steps[checkout + 1]['run'])
+        self.assertFalse(any('research-evidence' in str(step) or 'MATERIAL_ARCHIVE_DEPLOY_KEY' in str(step) for step in steps))
 
     def test_pages_deploys_exact_snapshot_without_sync(self):
         workflow = self.workflow('pages.yml')

@@ -37,6 +37,22 @@ jobs:
         with:
           ref: ${{ inputs.ref || 'main' }}
           submodules: recursive
+      - name: Require private evidence credentials for full validation
+        env:
+          MATERIAL_ARCHIVE_KEY_PRESENT: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY != '' }}
+        run: |
+          if [ "$MATERIAL_ARCHIVE_KEY_PRESENT" != 'true' ]; then
+            echo '::error::Full validation requires the read-only MATERIAL_ARCHIVE_DEPLOY_KEY secret for the private research archive. Fork pull requests do not receive this credential; an authorized maintainer must run full validation.'
+            exit 1
+          fi
+      - name: Check out pinned private research evidence
+        uses: actions/checkout@v4
+        with:
+          repository: AIESP/research-evidence
+          ref: 9ff82cb130ab75ff4301d8b8837e076eb69f29b9
+          path: archives/research-evidence
+          ssh-key: ${{ secrets.MATERIAL_ARCHIVE_DEPLOY_KEY }}
+          persist-credentials: false
       - name: Assemble pinned material repositories and historical test fixtures
         run: python3 tools/material-workspace.py assemble --profile full
       - uses: actions/setup-node@v4
