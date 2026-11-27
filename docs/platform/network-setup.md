@@ -12,8 +12,8 @@
 当前电脑需要 Git、Node.js 和 Rust。首次运行：
 
 ```sh
-git clone https://github.com/zhuzhe1983/esp-online-tester.git
-cd esp-online-tester
+git clone https://github.com/AIESP/web.git
+cd web
 cargo build --release -p esp-network-backend
 node tools/network-helper.mjs
 ```
@@ -29,8 +29,8 @@ node tools/network-helper.mjs
 准备一台 Linux 云服务器、指向它的域名、Git 和 Docker Compose。服务器开放 TCP 80/443，并允许所需出站流量。在服务器上运行：
 
 ```sh
-git clone https://github.com/zhuzhe1983/esp-online-tester.git
-cd esp-online-tester
+git clone https://github.com/AIESP/web.git
+cd web
 bash deploy/network-relay/start.sh relay.your-domain.tld
 ```
 

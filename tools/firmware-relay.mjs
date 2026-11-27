@@ -93,7 +93,7 @@ export function createFirmwareRelay({allowlist,limits={},openUpstream=openFirmwa
   }
   return {handle,close(){closed=true;for(const controller of active.keys())controller.abort();rates.clear();}};
 }
-export async function startFirmwareRelay({host='127.0.0.1',port=8789,publicUrl,origins=['https://zhuzhe1983.github.io'],allowlist,limits,openUpstream}={}) {
+export async function startFirmwareRelay({host='127.0.0.1',port=8789,publicUrl,origins=['https://aiesp.github.io'],allowlist,limits,openUpstream}={}) {
   let base=publicUrl?firmwareRelayBase(publicUrl):null;
   if(!base&&!['127.0.0.1','::1','localhost'].includes(host)||!Number.isInteger(port)||port<0||port>65535||!Array.isArray(origins)||!origins.length||origins.some(origin=>!origin||firmwareRelayBase(origin)!==origin))throw failure('INVALID_CONFIG',500);
   const relay=createFirmwareRelay({allowlist:allowlist||await loadFirmwareAllowlist(),limits,openUpstream}),sockets=new Set();
@@ -111,7 +111,7 @@ export async function startFirmwareRelay({host='127.0.0.1',port=8789,publicUrl,o
   return {url:base,close:()=>new Promise(resolve=>{relay.close();server.close(resolve);for(const socket of sockets)socket.destroy();})};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  const relay=await startFirmwareRelay({host:process.env.FIRMWARE_RELAY_HOST||'127.0.0.1',port:Number(process.env.FIRMWARE_RELAY_PORT||8789),publicUrl:process.env.FIRMWARE_RELAY_PUBLIC_URL,origins:(process.env.FIRMWARE_RELAY_ORIGINS||'https://zhuzhe1983.github.io').split(',').filter(Boolean)});
+  const relay=await startFirmwareRelay({host:process.env.FIRMWARE_RELAY_HOST||'127.0.0.1',port:Number(process.env.FIRMWARE_RELAY_PORT||8789),publicUrl:process.env.FIRMWARE_RELAY_PUBLIC_URL,origins:(process.env.FIRMWARE_RELAY_ORIGINS||'https://aiesp.github.io').split(',').filter(Boolean)});
   console.log(`Firmware relay listening at ${relay.url}; catalog-pinned streams only; no binary files saved.`);
   for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>void relay.close().then(()=>process.exit(0)));
 }

@@ -11,7 +11,7 @@ async page => {
   assert(await page.locator('#report-runtime-issue').count()===0,'No report action in the normal workbench');
   await page.locator('#repository-menu-button').click();
   const repos=await page.locator('#repository-menu a').evaluateAll(elements=>elements.map(el=>el.href));
-  assert(repos.join('|')==='https://github.com/zhuzhe1983/esp-online-tester|https://github.com/mikroverk/esp32sim','Current and upstream repositories stay distinct');
+  assert(repos.join('|')==='https://github.com/AIESP/web|https://github.com/mikroverk/esp32sim','Current and upstream repositories stay distinct');
   await page.locator('#config-menu-button').click();
   assert(await page.locator('#repository-menu').isHidden(),'Only one header menu can be open');
   await page.keyboard.press('ArrowDown');assert(await page.locator('#import-scene-trigger').evaluate(el=>el===document.activeElement),'ArrowDown focuses first menu item');
@@ -45,7 +45,7 @@ async page => {
   assert(await page.locator('#workbench-error-title').innerText()==='设备启动失败','Startup failure has a dedicated error dialog');
   assert(await page.locator('dialog[open]').count()===1,'Runtime event and rejected action do not stack dialogs');
   const issue=await dialog.locator('#report-runtime-issue').getAttribute('href');
-  assert(issue.startsWith('https://github.com/zhuzhe1983/esp-online-tester/issues/new?')&&decodeURIComponent(issue).includes('HTTP_ERROR'),'Report draft contains the actual failure');
+  assert(issue.startsWith('https://github.com/AIESP/web/issues/new?')&&decodeURIComponent(issue).includes('HTTP_ERROR'),'Report draft contains the actual failure');
   await dialog.getByRole('button',{name:'返回工作台'}).click();
   assert(await page.locator('#load-firmware').isEnabled(),'Failed startup leaves the workbench usable');
   await page.unroute(source);

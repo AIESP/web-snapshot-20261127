@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {analyticsPage,installAnalytics,MEASUREMENT_ID} from '../web/platform/analytics.js';
-const site='https://zhuzhe1983.github.io/esp-online-tester/';
+const site='https://aiesp.github.io/web/';
 const fixture=(href=site+'platform/',referrer='')=>{
   const appended=[],win={location:{href},navigator:{}},doc={referrer,createElement:()=>({}),head:{append:script=>appended.push(script)}};
   win.self=win.top=win;return {win,doc,appended};
@@ -20,7 +20,7 @@ test('page URL, title and referrer never include scene, firmware, identity or qu
   assert.equal(config.page_location,site+'platform/');assert.equal(config.page_referrer,'https://example.com/');
   assert.equal(config.page_title,'ESP Workbench');assert.equal(config.send_page_view,false);
   assert.equal(config.allow_google_signals,false);assert.equal(config.allow_ad_personalization_signals,false);
-  assert.equal(config.cookie_path,'/esp-online-tester/');assert.equal(view[1],'page_view');assert.equal(view[2].send_to,MEASUREMENT_ID);
+  assert.equal(config.cookie_path,'/web/');assert.equal(view[1],'page_view');assert.equal(view[2].send_to,MEASUREMENT_ID);
   assert.ok(!JSON.stringify(events).includes(secret));assert.ok(!JSON.stringify(events).includes('password'));
   assert.equal(f.appended.length,1);assert.equal(f.appended[0].async,true);assert.equal(f.appended[0].referrerPolicy,'strict-origin');
   assert.equal(installAnalytics(f.win,f.doc),false);assert.equal(f.win.dataLayer.length,4);

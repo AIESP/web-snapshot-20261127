@@ -10,7 +10,7 @@ import {firmwareCache} from '../web/platform/firmware-cache.js';
 import {createDefaultScene} from '../web/platform/catalog.js';
 import {readFile} from 'node:fs/promises';
 
-const origin='https://zhuzhe1983.github.io',url='https://github.com/BruceDevices/firmware/releases/download/1.16.1/Bruce-lilygo-t-deck.bin';
+const origin='https://aiesp.github.io',url='https://github.com/BruceDevices/firmware/releases/download/1.16.1/Bruce-lilygo-t-deck.bin';
 const data=Buffer.from([0xe9,1,2,3]),hash=createHash('sha256').update(data).digest('hex');
 const catalog={items:[{source:{url,sha256:hash}}]},allowlist=firmwareAllowlist(catalog);
 const response=(bytes=data,status=200,headers={})=>Object.assign(Readable.from([bytes]),{statusCode:status,headers});

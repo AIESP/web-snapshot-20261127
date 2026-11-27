@@ -1,6 +1,6 @@
 # Contribute a product, accessory or firmware
 
-Open a pull request against this fork. Public records live in `web/platform/catalog/`; schemas live in `web/platform/schemas/`. Private DIY accessories can be created in the workbench, stored locally and exported without entering the public catalog.
+Open a pull request against [AIESP/web](https://github.com/AIESP/web). Public records live in `web/platform/catalog/`; schemas live in `web/platform/schemas/`. Private DIY accessories can be created in the workbench, stored locally and exported without entering the public catalog.
 
 Use [the onboarding skill](../../skills/esp-product-onboarding/SKILL.md) for source collection, model construction, independent photo/dimension checks and firmware contribution tests.
 

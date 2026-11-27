@@ -14,7 +14,7 @@ if [[ ! -f .env ]]; then
   relay_proxy_token="$(openssl rand -hex 32)"
   cat > .env <<EOF
 RELAY_DOMAIN=$relay_domain
-RELAY_ORIGINS=https://zhuzhe1983.github.io
+RELAY_ORIGINS=https://aiesp.github.io
 RELAY_PROXY_TOKEN=$relay_proxy_token
 EOF
 fi

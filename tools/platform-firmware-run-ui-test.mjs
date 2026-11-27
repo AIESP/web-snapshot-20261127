@@ -4,7 +4,7 @@ import {buildRunIssueUrl,redactIssueText} from '../web/platform/firmware-run-ui.
 
 test('issue draft carries product, firmware and current errors without credentials or raw user paths',()=>{
   const url=new URL(buildRunIssueUrl({product:{id:'paper',name:'Paper',manufacturer:'M5Stack',sku:'C153',chip:'esp32s3',runtime:{board:'papermono'}},firmware:{id:'reader',name:'Reader',revision:'1.6.5'},source:{url:'https://user:secret@example.org/app.bin?token=private',sha256:'a'.repeat(64)},state:{version:'1',status:'error',lastError:{code:'FETCH_FAILED',message:'Network failed'},serialByPort:{uart0:'Boot failed\npassword=hidden\nSSID=home-network\nMAC=12:34:56:78:90:ab\n192.168.1.2\n/Users/example/private/log.txt\nAuthorization: Bearer hidden'}}}));
-  assert.equal(url.origin,'https://github.com');assert.equal(url.pathname,'/zhuzhe1983/esp-online-tester/issues/new');
+  assert.equal(url.origin,'https://github.com');assert.equal(url.pathname,'/AIESP/web/issues/new');
   const body=url.searchParams.get('body');
   for(const value of ['C153','1.6.5','FETCH_FAILED','Boot failed','papermono'])assert.ok(body.includes(value));
   for(const value of ['private','secret','hidden','home-network','12:34:56','192.168.1.2','/Users/example'])assert.ok(!body.includes(value),value);

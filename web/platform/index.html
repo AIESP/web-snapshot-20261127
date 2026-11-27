@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f5f4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2326765c'/%3E%3Cpath d='M19 15h28v7H27v8h17v7H27v8h20v7H19z' fill='white'/%3E%3C/svg%3E">
-  <title>ESP Workbench · 产品实验台</title>
+  <title>AIESP Workbench · 产品实验台</title>
   <meta name="description" content="可由智能体配置、由人操作的 ESP32 产品实验台：在浏览器中运行固件、验证输入输出、分享和嵌入场景。由 Zhu Zhe（zhuzhe1983）维护。">
   <link rel="describedby" href="../llms.txt" type="text/plain">
   <link rel="stylesheet" href="./styles.css">
@@ -17,22 +17,22 @@
 </head>
 <body data-mode="studio">
   <header class="topbar">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">E<span>·</span></span><span>ESP <strong>WORKBENCH</strong><small>产品实验台</small></span></a>
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">E<span>·</span></span><span>AIESP <strong>WORKBENCH</strong><small>产品实验台</small></span></a>
     <div class="topbar-note"><span class="status-dot"></span>本地执行 <span> / </span> 自由组合 <span> / </span> 可嵌入</div>
     <nav class="topbar-actions" aria-label="项目与场景操作">
       <div class="header-secondary">
         <div class="header-dropdown header-repositories">
           <button class="button header-control" id="repository-menu-button" data-menu-toggle aria-expanded="false" aria-haspopup="menu" aria-controls="repository-menu">GitHub <span class="menu-chevron" aria-hidden="true">⌄</span></button>
           <div id="repository-menu" class="header-menu repository-links" data-menu-panel role="menu" aria-label="GitHub 仓库" hidden>
-            <a class="repository-link" role="menuitem" href="https://github.com/zhuzhe1983/esp-online-tester" target="_blank" rel="noopener noreferrer"><span class="repository-name">zhuzhe1983<span aria-hidden="true">↗</span></span><span class="repository-context">当前项目 · esp-online-tester</span></a>
+            <a class="repository-link" role="menuitem" href="https://github.com/AIESP/web" target="_blank" rel="noopener noreferrer"><span class="repository-name">AIESP/web<span aria-hidden="true">↗</span></span><span class="repository-context">当前项目 · AIESP/web</span></a>
             <a class="repository-link upstream-link" role="menuitem" href="https://github.com/mikroverk/esp32sim" target="_blank" rel="noopener noreferrer"><span class="repository-name">mikroverk/esp32sim<span aria-hidden="true">↗</span></span><span class="repository-context">forked from · 上游项目</span></a>
           </div>
         </div>
         <div class="header-dropdown header-skills">
           <button class="button header-control" id="skill-menu-button" data-menu-toggle aria-expanded="false" aria-haspopup="menu" aria-controls="skill-menu">Skill <span class="menu-chevron" aria-hidden="true">⌄</span></button>
           <div id="skill-menu" class="header-menu header-skills-list" data-menu-panel role="menu" aria-label="Skill 操作指南" hidden>
-            <a class="repository-link" role="menuitem" href="https://github.com/zhuzhe1983/esp-online-tester/tree/main/skills/esp-online-tester" target="_blank" rel="noopener noreferrer"><span class="repository-name">esp-online-tester<span aria-hidden="true">↗</span></span><span class="repository-context">操作与测试现有设备</span></a>
-            <a class="repository-link" role="menuitem" href="https://github.com/zhuzhe1983/esp-online-tester/tree/main/skills/esp-product-onboarding" target="_blank" rel="noopener noreferrer"><span class="repository-name">esp-product-onboarding<span aria-hidden="true">↗</span></span><span class="repository-context">产品适配与入库</span></a>
+            <a class="repository-link" role="menuitem" href="https://github.com/AIESP/web/tree/main/skills/esp-online-tester" target="_blank" rel="noopener noreferrer"><span class="repository-name">esp-online-tester<span aria-hidden="true">↗</span></span><span class="repository-context">操作与测试现有设备</span></a>
+            <a class="repository-link" role="menuitem" href="https://github.com/AIESP/web/tree/main/skills/esp-product-onboarding" target="_blank" rel="noopener noreferrer"><span class="repository-name">esp-product-onboarding<span aria-hidden="true">↗</span></span><span class="repository-context">产品适配与入库</span></a>
           </div>
         </div>
         <div class="language-mount" data-language-mount></div>
@@ -77,7 +77,7 @@
         <a id="firmware-issue" class="text-link" target="_blank" rel="noopener noreferrer" hidden>打开 issue 草稿 ↗</a>
       </section>
       <section class="panel-section keyboard-section"><div class="section-label"><h2>键盘映射</h2><label class="switch-label"><input id="keyboard-enabled" type="checkbox" checked> 启用</label></div><div id="key-bindings" class="key-bindings"></div><p class="helper">点击映射框后按下键盘按键。输入文字时不会触发设备。短按至少保持 150ms 宿主机时间，不代表周期精确输入。</p></section>
-      <footer class="panel-footer"><a href="https://github.com/zhuzhe1983/esp-online-tester" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span>Powered by esp32sim</span></footer>
+      <footer class="panel-footer"><a href="https://github.com/AIESP/web" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span>Powered by esp32sim</span></footer>
     </aside>
     <section class="workspace" aria-label="设备模拟器">
       <div class="workspace-toolbar">

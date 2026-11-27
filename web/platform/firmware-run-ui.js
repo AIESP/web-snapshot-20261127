@@ -37,7 +37,7 @@ export function redactIssueText(value) {
     .replace(/```/g,"'''");
 }
 export function buildRunIssueUrl({product, firmware, source, state = {}}) {
-  const issue=new URL('https://github.com/zhuzhe1983/esp-online-tester/issues/new');
+  const issue=new URL('https://github.com/AIESP/web/issues/new');
   const title=redactIssueText(`[${t('固件运行')}] ${product?.name||product?.id||t('设备')} · ${firmware?.name||t('自定义固件')}`).slice(0,150);
   issue.searchParams.set('title',title);
   let errors=redactIssueText(state.lastError?`${state.lastError.code||''}: ${state.lastError.message||''}`:t('未捕获运行错误')).slice(0,700);

@@ -11,7 +11,7 @@ Read this when running unattended firmware tests, diagnosing unsupported IO, or 
 | Local Node test | Repository tests construct the same runtime with a Worker adapter. `tools/probe-official-stopwatch.mjs` is a StopWatch-specific real-WASM probe, not a general network service. |
 | MCP client | This repository does not provide a dedicated MCP server. A client needs a browser tool or an adapter to the runtime; do not assume tool names or localhost endpoints. |
 
-The public skill is served at `https://zhuzhe1983.github.io/esp-online-tester/platform/skill/SKILL.md`. Relative links within this skill work on Pages and in a checkout. Repository source documents use explicit GitHub links.
+The public skill is served at `https://aiesp.github.io/web/platform/skill/SKILL.md`. Relative links within this skill work on Pages and in a checkout. Repository source documents use explicit GitHub links.
 
 ## Run a reproducible test
 
@@ -34,7 +34,7 @@ The public skill is served at `https://zhuzhe1983.github.io/esp-online-tester/pl
 
 ## Network and guest services
 
-The default mode is `public-relay`, labeled “云端助手” in the UI. SoftAP DHCP/TCP/HTTP runs locally in the browser without a helper. The site provides no default public relay. For Internet access, users deploy either a local helper on their computer and supply its token endpoint, or a cloud helper on their own server and supply its HTTPS base URL. Read the [two deployment paths](https://github.com/zhuzhe1983/esp-online-tester/blob/main/docs/platform/network-setup.md). Do not ask the website maintainer to provide a server or invent a hosted endpoint. Cloud/public-relay mode has no inbound mappings or LAN access.
+The default mode is `public-relay`, labeled “云端助手” in the UI. SoftAP DHCP/TCP/HTTP runs locally in the browser without a helper. The site provides no default public relay. For Internet access, users deploy either a local helper on their computer and supply its token endpoint, or a cloud helper on their own server and supply its HTTPS base URL. Read the [two deployment paths](https://github.com/AIESP/web/blob/main/docs/platform/network-setup.md). Do not ask the website maintainer to provide a server or invent a hosted endpoint. Cloud/public-relay mode has no inbound mappings or LAN access.
 
 For a caller-supplied cloud endpoint, use `configureNetwork({mode:'public-relay',relayUrl:cloudBaseUrl})`; `cloudBaseUrl` is the HTTPS base URL, not `/health`, `/session`, or a WebSocket token URL. It is a per-session setting, not a portable scene setting. Local mode uses `configureNetwork({mode:'local-helper',endpoint:helperEndpoint})` with the actual emitted token URL. Both modes leave firmware execution in browser WASM.
 
@@ -52,7 +52,7 @@ await api.provisionNetwork();
 
 The client learns the firmware address from DHCP. Never change the host Wi-Fi or navigate to a host private address as a substitute. Browser pages run in an opaque sandbox; relative assets, fetch/XHR, ordinary forms and known navigation are bridged to the guest. Restrictive CSP/X-Frame-Options, WebSockets, TLS pages and unsupported navigation report limitations; use the optional helper when the original origin/protocol is needed.
 
-For LAN access or native ports, read the [helper guide](https://github.com/zhuzhe1983/esp-online-tester/blob/main/docs/platform/network-helper.md). Start `node tools/network-helper.mjs` with its built native backend, use the emitted token URL or `configureNetwork({mode:'local-helper',endpoint:helperEndpoint})`, and stop the task-owned process after testing. Firmware still executes in WASM. Tokens stay in session memory and are removed from the URL fragment; never retain them in evidence or share links.
+For LAN access or native ports, read the [helper guide](https://github.com/AIESP/web/blob/main/docs/platform/network-helper.md). Start `node tools/network-helper.mjs` with its built native backend, use the emitted token URL or `configureNetwork({mode:'local-helper',endpoint:helperEndpoint})`, and stop the task-owned process after testing. Firmware still executes in WASM. Tokens stay in session memory and are removed from the URL fragment; never retain them in evidence or share links.
 
 A portable skill package can ship the Node launcher plus a matching prebuilt `esp-network-backend`, then pass `--backend /path/to/esp-network-backend`. The repository skill does not currently include cross-platform release binaries. Do not claim the source-only skill eliminates Node/Rust setup, or download an invented release URL. Bundling a local helper helps agents; website users choose their own local or cloud helper for Internet access, while browser SoftAP needs neither.
 
@@ -66,7 +66,7 @@ Verify four separate results: guest provisioning, Wi-Fi association, DHCP lease,
 
 ## Audio streams and browser devices
 
-Read the [audio runtime guide](https://github.com/zhuzhe1983/esp-online-tester/blob/main/docs/platform/audio-runtime.md) for PCM/WAV workflows and sample-rate boundaries. The top-right microphone/speaker buttons use real browser AudioWorklets. Microphone capture requests permission only after activation; speaker playback also needs a browser user gesture. Device tracks and contexts are released during session teardown. Cross-origin embedded players need iframe `allow="microphone; autoplay"` in addition to the user's permission.
+Read the [audio runtime guide](https://github.com/AIESP/web/blob/main/docs/platform/audio-runtime.md) for PCM/WAV workflows and sample-rate boundaries. The top-right microphone/speaker buttons use real browser AudioWorklets. Microphone capture requests permission only after activation; speaker playback also needs a browser user gesture. Device tracks and contexts are released during session teardown. Cross-origin embedded players need iframe `allow="microphone; autoplay"` in addition to the user's permission.
 
 The agent transport does not require a physical microphone or speaker:
 

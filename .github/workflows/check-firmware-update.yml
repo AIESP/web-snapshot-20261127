@@ -6,6 +6,8 @@ on:
         description: Publish GitHub Pages after checking and saving catalog updates
         type: boolean
         default: true
+  schedule:
+    - cron: '23 3 * * *'
   workflow_call:
     inputs:
       ref:
@@ -34,6 +36,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || 'main' }}
+          submodules: recursive
+      - name: Assemble pinned material repositories and historical test fixtures
+        run: python3 tools/material-workspace.py assemble --profile full
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -60,6 +65,8 @@ jobs:
             echo 'main changed during the check; retry against its current commit. No force push or stale deployment.'
             exit 1
           fi
+          python3 tools/material-workspace.py refresh-core-lock
+          git add config/material-workspace.json
           git add web/platform/catalog/firmwares.json web/platform/catalog/firmware-watchlist.json web/platform/catalog/firmware-release-snapshot.json web/platform/catalog/firmware-catalog-sync-report.json web/platform/firmware-plans/
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
@@ -75,10 +82,10 @@ jobs:
           const report=JSON.parse(fs.readFileSync('web/platform/catalog/firmware-catalog-sync-report.json','utf8'));
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`Checked ${report.summary.watchEntries} watch entries / ${report.summary.deviceTargets} device targets. Latest recorded result: ${report.summary.updated} updated, ${report.summary.retained} retained. M5Burner downloads: ${report.summary.downloadsResolved||0} public CDN addresses resolved, ${report.summary.downloadsNeedVerification||0} require verification, ${report.summary.downloadChecksFailed||0} checks failed. Firmware bodies downloaded: 0. Execution tests: 0.\n\nFull reasons: web/platform/catalog/firmware-catalog-sync-report.json\n`);
           JS
-      - name: Publish GitHub Pages after a manual check
-        if: ${{ inputs.deploy }}
+      - name: Publish GitHub Pages after a requested or scheduled check
+        if: ${{ inputs.deploy || github.event_name == 'schedule' }}
         env:
           GH_TOKEN: ${{ github.token }}
         # GITHUB_TOKEN bot pushes do not trigger another push workflow. Dispatch
-        # Pages explicitly; its reusable check runs with deploy:false, so no loop.
+        # Pages explicitly. Pages deploys that exact snapshot without another sync.
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

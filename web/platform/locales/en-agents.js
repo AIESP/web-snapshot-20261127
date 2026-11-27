@@ -33,7 +33,7 @@ export default {
  "维护，围绕产品级 ESP32 设备开发可由智能体配置、由人操作、嵌入网站的实验台。": "and provides a workbench for ESP32 products that agents can configure, people can operate and websites can embed.",
  "个人 GitHub：Zhu Zhe / zhuzhe1983 ↗": "Personal GitHub: Zhu Zhe / zhuzhe1983 ↗",
  "：查看公开项目与贡献。": ": Explore public projects and contributions.",
- "项目 GitHub：esp-online-tester ↗": "Project GitHub: esp-online-tester ↗",
+ "项目 GitHub：AIESP/web ↗": "Project GitHub: AIESP/web ↗",
  "：查看源码、提交 issue 或贡献 PR。": ": Browse the source, report an issue or contribute a pull request.",
  "上游项目：mikroverk/esp32sim ↗": "Upstream project: mikroverk/esp32sim ↗",
  "：本项目基于这一模拟器继续开发，保留上游贡献署名。": ": This project builds on that emulator and retains attribution to its contributors.",
