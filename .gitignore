@@ -65,7 +65,7 @@ esp32s31/firmware/*.bin
 /materials/
 /archives/research-evidence/
 /web/platform/assets/
-/web/platform/knowledge/
+/web/platform/knowledge/*
 /docs/research/
 /docs/platform/research/
 /docs/platform/evidence/
@@ -74,3 +74,6 @@ esp32s31/firmware/*.bin
 # Preserve explicitly tracked inputs in the new initial index.
 !/docs/assets/esp32sim-logo-icon.png
 !/docs/assets/esp32sim-logo.png
+
+# Small shared knowledge index belongs to the core.
+!/web/platform/knowledge/index.json

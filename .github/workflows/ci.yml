@@ -30,6 +30,8 @@ jobs:
           python3 tools/material-workspace.py verify --profile full
           node --test tools/check-evidence-privacy-test.mjs
           python3 tools/test-migration-workflows.py
+      - name: Verify download receipt schema
+        run: python tools/test-catalog-download-receipt.py
       - name: Evidence privacy patterns
         run: node tools/check-evidence-privacy.mjs --material-manifest config/material-workspace.json docs/evidence 'docs/platform/evidence/seeed*'
       - name: Retained x5 receipt contracts

@@ -22,6 +22,8 @@ test('Pages retains live model bytes and source receipts while leaving large CAD
     await put('platform/assets/device/model.json',JSON.stringify({binary:'geometry.bin',markerLabel:'__model_negative_zero__',referencePhotos:[{file:'reference.png',sharedAssetProductId:'family',sourceSha256:familySha}],parts:[{texture:{file:'surface.png'}}],derivedParts:[{kind:'label',texture:'label.webp'},{kind:'photo-surface',texture:'board.png'}]}).replace('{','{"signedZero":-0,'));
     for(const [name,body]of [['geometry.bin','live geometry'],['surface.png','live texture'],['source-manifest.json','source provenance'],['source.STEP','source CAD'],['board.kicad_pcb','source PCB'],['source.stl','source mesh']])await put(`platform/assets/device/${name}`,body);
     await put('platform/assets/device/label.webp','live label');await put('platform/assets/device/board.png','live board photo');
+    const rightsFiles=['LICENSE','LICENCE','NOTICE','COPYING','COPYRIGHT','RIGHTS-third-party'];
+    for(const name of rightsFiles)await put(`platform/assets/device/${name}`,`retained ${name} attribution`);
     await put('platform/main.js',"import {decode} from './model-binary.js'; import './vendor/three.module.min.js'; const wasm=new URL('../wasm/esp32sim.wasm',import.meta.url); const filename='guest.js';");
     await put('platform/index.html','<script type="module" src="main.js"></script>');
     const retainedDownloads=[['platform/assets/m5stack-stopwatch/source.stl','downloadable StopWatch CAD'],['platform/assets/m5stack-papermono/source.stl','downloadable PaperMono CAD']];
@@ -32,6 +34,7 @@ test('Pages retains live model bytes and source receipts while leaving large CAD
     assert.equal(receipt.retainedSourceDownloadBytes,retainedDownloads.reduce((sum,[,body])=>sum+Buffer.byteLength(body),0));
     for(const [name]of retainedDownloads)assert.deepEqual(await readFile(join(destination,name)),await readFile(join(source,name)));
     for(const name of ['surface.png','label.webp','board.png','source-manifest.json'])assert.deepEqual(await readFile(join(source,'platform/assets/device',name)),await readFile(join(destination,'platform/assets/device',name)));
+    for(const name of rightsFiles)assert.deepEqual(await readFile(join(source,'platform/assets/device',name)),await readFile(join(destination,'platform/assets/device',name)),'Rights without a file extension remain in the published runtime');
     const metadata=JSON.parse(await readFile(join(destination,'platform/assets/device/model.json'))),compressed=await readFile(join(destination,'platform/assets/device',metadata.binary));
     assert.equal(metadata.binaryCompression,'gzip');
     assert.ok(Object.is(metadata.signedZero,-0));assert.equal(metadata.markerLabel,'__model_negative_zero__');

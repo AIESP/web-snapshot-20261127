@@ -73,7 +73,8 @@ const sourceArchive=path=>{
   if(retainedSourceDownloadPaths.has(name))return false;
   if(sourceFormats.has(extname(path).toLowerCase()))return true;
   if(path.endsWith('/model-plan.json'))return true;
-  if(liveAssets.has(path)||/\.(?:json(?:\.gz)?|md|txt|svg)$/i.test(path)||/license/i.test(path.split(sep).at(-1)))return false;
+  const filename=path.split(sep).at(-1),rights=/^(?:licen[cs]e|notice|copying|copyright|rights)(?:[._-].*)?$/i.test(filename);
+  if(liveAssets.has(path)||/\.(?:json(?:\.gz)?|md|txt|svg)$/i.test(path)||/license/i.test(filename)||rights)return false;
   if(reviewImages.has(asset.split(sep)[0])&&/\.(?:png|jpe?g|webp|svg)$/i.test(path))return false;
   return true;
 };

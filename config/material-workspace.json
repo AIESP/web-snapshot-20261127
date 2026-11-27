@@ -6,91 +6,103 @@
       "id": "waveshare-runtime",
       "path": "materials/waveshare/runtime",
       "profile": "runtime",
-      "manifestSha256": "bd4619cf9aa75b9d36595d45c8c9d2e3970460b232a740a0113731c5d2ed9cc4"
+      "manifestSha256": "bac8633446529b91e966dff7b08a0803120881d179b6e6bbd0b445d2bd24bcec",
+      "repository": "https://github.com/AIESP/waveshare.git",
+      "gitlinkPath": "materials/waveshare"
     },
     {
       "id": "waveshare-sources",
       "path": "materials/waveshare/sources",
       "profile": "full",
-      "manifestSha256": "226750acf18e96676e3ae4d371bc10602bfc7f691bf3a96c94db43636b6a7534"
+      "manifestSha256": "2c242e5a5291b1e3dfabf34b19b7d6711032541db1e30bc5b977f5d17ef928ff",
+      "repository": "https://github.com/AIESP/waveshare.git",
+      "gitlinkPath": "materials/waveshare"
     },
     {
       "id": "m5stack-runtime",
       "path": "materials/m5stack/runtime",
       "profile": "runtime",
-      "manifestSha256": "5342d77177f6e397bb7dbedeebb45ce20cc8ed9d7645e5cde0e9db710c8e7b76"
+      "manifestSha256": "6ba39d7fa5bb503e624ff38770b2eb6de0e1b49a4e75b536fe01eb970f504881",
+      "repository": "https://github.com/AIESP/m5stack.git",
+      "gitlinkPath": "materials/m5stack"
     },
     {
       "id": "m5stack-sources",
       "path": "materials/m5stack/sources",
       "profile": "full",
-      "manifestSha256": "6a934df9f0ce92ff98343374daed67c775696999208246e48dc26a210032505b"
+      "manifestSha256": "dddf2dc9844218415d1d6da111b0def03a5dbc3b5038e0af4954b0c0a0289be1",
+      "repository": "https://github.com/AIESP/m5stack.git",
+      "gitlinkPath": "materials/m5stack"
     },
     {
       "id": "seeed-runtime",
       "path": "materials/seeed/runtime",
       "profile": "runtime",
-      "manifestSha256": "20ca10b216296b2468198593b30f22bd8320fbd0699f824283f0d6c24daa89ef"
+      "manifestSha256": "f7313d9c9a8d30c5bc663d95fbf8f66420fe09392726a046b185378b369ef435",
+      "repository": "https://github.com/AIESP/seeed.git",
+      "gitlinkPath": "materials/seeed"
     },
     {
       "id": "seeed-sources",
       "path": "materials/seeed/sources",
       "profile": "full",
-      "manifestSha256": "3ec09a3f7fdb9763ce7b0119e9c0236d961863c01a8667eae5d53cc2687285ee"
+      "manifestSha256": "ecc7458b6011fd079727a8160b221652beaa5c0ff94dddcd4e16b25660001331",
+      "repository": "https://github.com/AIESP/seeed.git",
+      "gitlinkPath": "materials/seeed"
     },
     {
       "id": "lilygo-runtime",
       "path": "materials/lilygo/runtime",
       "profile": "runtime",
-      "manifestSha256": "b2a62392b45f4ffa2c97922dd317f863d10b492bb8e1be8f49d6f70b8e3c2de7"
+      "manifestSha256": "e4d7dab4e66488fe21f673616180f69ebb26790146aaf351990b3a4d7968784e",
+      "repository": "https://github.com/AIESP/lilygo.git",
+      "gitlinkPath": "materials/lilygo"
     },
     {
       "id": "lilygo-sources",
       "path": "materials/lilygo/sources",
       "profile": "full",
-      "manifestSha256": "dc3393b3ff9502fb00fa8fa10070bf87488fbc41766b9aa82427759f502eeb6a"
+      "manifestSha256": "19f19c0018a6a905cce53b12a2667f4ac28b42ed18bc121985ce9e3a7750bb97",
+      "repository": "https://github.com/AIESP/lilygo.git",
+      "gitlinkPath": "materials/lilygo"
     },
     {
       "id": "cloudzao-runtime",
       "path": "materials/cloudzao/runtime",
       "profile": "runtime",
-      "manifestSha256": "aae86980c9ba41c75d21f01cdfff718e9dcccc8ca3ef3c931ac36265a83bf9d4"
+      "manifestSha256": "c03ee8da56437dc6fa57bc839d5e0457d50aaf5d4ce26eed9eeba4a63398f8af",
+      "repository": "https://github.com/AIESP/cloudzao.git",
+      "gitlinkPath": "materials/cloudzao"
     },
     {
       "id": "cloudzao-sources",
       "path": "materials/cloudzao/sources",
       "profile": "full",
-      "manifestSha256": "c1b08a087ebad41169ba3690863187104e7d18dd50707a73990246a9fe364a09"
+      "manifestSha256": "429dc4be194d7967e0e4a321a893b69043d3c2eead63e4bd5b7f4f9f42d6443d",
+      "repository": "https://github.com/AIESP/cloudzao.git",
+      "gitlinkPath": "materials/cloudzao"
     },
     {
       "id": "espressif-runtime",
       "path": "materials/espressif/runtime",
       "profile": "runtime",
-      "manifestSha256": "c2b1a036f649bc1b02863284d917bbf25b42bd536bd2cc7a3cbd2e95e5c923b1"
+      "manifestSha256": "9a89c62787528713131c3221e18faac14d6790ab5128c1f6f2b31dffaba7e08a",
+      "repository": "https://github.com/AIESP/espressif.git",
+      "gitlinkPath": "materials/espressif"
     },
     {
       "id": "espressif-sources",
       "path": "materials/espressif/sources",
       "profile": "full",
-      "manifestSha256": "1d8c0b22326624de717983a7e2ee73b6beb29b856bc51dfc9450b040a7c0bae5"
-    },
-    {
-      "id": "common-runtime",
-      "path": "materials/common/runtime",
-      "profile": "runtime",
-      "manifestSha256": "774d31689bdce8d1063f147dc19eed2850c6799ab5f5c2aa2c4b481c4fdaf6c2"
-    },
-    {
-      "id": "common-sources",
-      "path": "materials/common/sources",
-      "profile": "full",
-      "manifestSha256": "505edc556f3096a83cb15b898cc953d9e11f4181d628082b2be147515a1d97e6"
+      "manifestSha256": "faea440a6ffcc3ad011ed5e70f9c06630e3c7407042fdbdfdd485c48a31e3da0",
+      "repository": "https://github.com/AIESP/espressif.git",
+      "gitlinkPath": "materials/espressif"
     },
     {
       "id": "research-evidence",
       "path": "archives/research-evidence",
       "profile": "full",
-      "manifestSha256": "9bf972fa3e24138af914d6fd5e88ae60f087f1c50537bf2f6831685bbc6a230a"
+      "manifestSha256": "c5beba1bbc06eb961a0688ee8a5f02453e9c5ef40167d4041cc2ec82fad70daf"
     }
   ],
   "coreFiles": [
@@ -108,29 +120,31 @@
     },
     {
       "path": ".github/workflows/check-firmware-update.yml",
-      "sha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac",
-      "bytes": 4143,
-      "mode": 420
+      "sha256": "cc83202a8487d0017db54dd299a4146653d2511f534bff049ea481aeeb0f960d",
+      "bytes": 4531,
+      "mode": 420,
+      "originalSha256": "1a0baa1e117b02e614c54fea87f01926028cc3a0e6b4592ea2c6e7634041dfac"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "872ab4d48af2f856ea77338074116a4ea6615f04291e69ddd49af4c386632e25",
-      "bytes": 7514,
+      "sha256": "8bf79293f67c21a49993dfe550dd912bca8b0a5e437d20a34f883dbbb555e1fc",
+      "bytes": 7920,
       "mode": 420,
       "originalSha256": "46439d2550e65767f47497a2db7d56f9f71d39febe7050e5d2d8c2b96a247996"
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "bda2f597315c72fd2f9636eb7feb0293bb54431861e417bd9f8aa4dc8efa07a6",
-      "bytes": 5776,
+      "sha256": "430b3f0de22911eafbe45080dc49c6f7eb10e72594ba7ce0ccceff33579a9952",
+      "bytes": 5936,
       "mode": 420,
       "originalSha256": "8caf69efd9b0d5d3ac43a7d321b1986dfc9c78c8cd9d8c0291f83b760d513d61"
     },
     {
       "path": ".github/workflows/release.yml",
-      "sha256": "96313f753d8ca32c5da547b54fd7f5b9ee607d95d9759fdc6138044f89967dd1",
-      "bytes": 3973,
-      "mode": 420
+      "sha256": "8054f22e6736c49b80d734392213767c0d8d48e2bbaca9633afed8190906ed87",
+      "bytes": 4258,
+      "mode": 420,
+      "originalSha256": "96313f753d8ca32c5da547b54fd7f5b9ee607d95d9759fdc6138044f89967dd1"
     },
     {
       "path": ".gitignore",
@@ -140,10 +154,25 @@
       "originalSha256": "0879d43fcd9879bd573ab98b5f0597d72a602549615f50b6dd3b111cf59f9eda"
     },
     {
+      "path": ".gitmodules",
+      "sha256": "01bfddcdf18ba5160f132bd93f66dc0825863f4f2b535b2a3849785b998325d5",
+      "bytes": 888,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "AGENTS.md",
-      "sha256": "700a532e5c39133efbc9a06a363745b06fd52c270a9c963436438ebf1818ab3f",
-      "bytes": 9862,
-      "mode": 420
+      "sha256": "b31437f305e6d9d7cbaff66b9f4dfcb07090fa3e542f216ea2ff43841bce1dd6",
+      "bytes": 10925,
+      "mode": 420,
+      "originalSha256": "700a532e5c39133efbc9a06a363745b06fd52c270a9c963436438ebf1818ab3f"
+    },
+    {
+      "path": "AIESP-MIGRATION.md",
+      "sha256": "36834ab2af4117ae1432f1527995a52239e390ce0ce5f667fda6b0feaae268be",
+      "bytes": 3856,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "CONTRIBUTING.md",
@@ -170,10 +199,18 @@
       "mode": 420
     },
     {
+      "path": "MATERIAL-WORKSPACE.md",
+      "sha256": "02e3e01228e5f708cf1c195021a226b884825c45c2c89a56855995490cc83683",
+      "bytes": 1817,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "README.md",
-      "sha256": "4eee4e2941983a073fd1b64c8b4938f0fa1e6f53825d5fe476f9f0dfc47f48c0",
-      "bytes": 10512,
-      "mode": 420
+      "sha256": "95b329ba77e523d05fd99b190e5a332d4a39dc0502981d271e600ad28c600ade",
+      "bytes": 12448,
+      "mode": 420,
+      "originalSha256": "4eee4e2941983a073fd1b64c8b4938f0fa1e6f53825d5fe476f9f0dfc47f48c0"
     },
     {
       "path": "SECURITY.md",
@@ -477,15 +514,17 @@
     },
     {
       "path": "deploy/network-relay/compose.yaml",
-      "sha256": "80ab0e51bc622116b7091f6ee6e219cb12b4ccd6d15973b47c9b2baddefedd9c",
-      "bytes": 1336,
-      "mode": 420
+      "sha256": "b4054bd5d857e85e19b5c3fd85b0e8edd319822a3042ae59f0685c82331f9c8a",
+      "bytes": 1331,
+      "mode": 420,
+      "originalSha256": "80ab0e51bc622116b7091f6ee6e219cb12b4ccd6d15973b47c9b2baddefedd9c"
     },
     {
       "path": "deploy/network-relay/start.sh",
-      "sha256": "e4d3a1c01e8c311e812a330ba6cbd31007688b9010b72d9ef78d261f71e45f4f",
-      "bytes": 873,
-      "mode": 420
+      "sha256": "7495b029f2c5325e3dc30f5d54af7ed93c07a45215965130d2d0be6ecd755dce",
+      "bytes": 868,
+      "mode": 420,
+      "originalSha256": "e4d3a1c01e8c311e812a330ba6cbd31007688b9010b72d9ef78d261f71e45f4f"
     },
     {
       "path": "docs/README.md",
@@ -813,9 +852,10 @@
     },
     {
       "path": "docs/platform/README.md",
-      "sha256": "93e02fea1fb79cd0e5d4dd0a9906466a0c36b762af9eb00ab2558b31c7a4f544",
-      "bytes": 45061,
-      "mode": 420
+      "sha256": "cce790116b2e582bbf135549f4fc166b706432105411670b7d99fdd0a257ef51",
+      "bytes": 44947,
+      "mode": 420,
+      "originalSha256": "93e02fea1fb79cd0e5d4dd0a9906466a0c36b762af9eb00ab2558b31c7a4f544"
     },
     {
       "path": "docs/platform/accessory-batch17-document-retention.md",
@@ -1233,9 +1273,10 @@
     },
     {
       "path": "docs/platform/contributing.md",
-      "sha256": "64a995abcb21ec341bf3ebcf859a07dcf65269cbefe33d6a680334319cce49cf",
-      "bytes": 4884,
-      "mode": 420
+      "sha256": "74279952bc8dcb8cca72107397db532f58e6dd1b02b707b13af344a798c3ee4a",
+      "bytes": 4916,
+      "mode": 420,
+      "originalSha256": "64a995abcb21ec341bf3ebcf859a07dcf65269cbefe33d6a680334319cce49cf"
     },
     {
       "path": "docs/platform/controller-integration-2026-10-28.md",
@@ -1881,9 +1922,10 @@
     },
     {
       "path": "docs/platform/material-repository-layout.md",
-      "sha256": "c3e88ed6703cdb591409750daa47018f999c951478305d85d478b0a0ed64a856",
-      "bytes": 7885,
-      "mode": 420
+      "sha256": "1602bf35ada1efa0491f97aeabff118faf772fc22b4091082cd2a728ea106844",
+      "bytes": 10496,
+      "mode": 420,
+      "originalSha256": "c3e88ed6703cdb591409750daa47018f999c951478305d85d478b0a0ed64a856"
     },
     {
       "path": "docs/platform/meshtastic-watchlist.md",
@@ -1896,6 +1938,13 @@
       "sha256": "e23a3efd3f1f4e8424aeb1824e08feb55707754f97d2f6eca67f2bed6bbc449f",
       "bytes": 8163,
       "mode": 420
+    },
+    {
+      "path": "docs/platform/migration-privacy-review-20261127.json",
+      "sha256": "918438ad655335fca4ea7283c9933a2544cb8597faaad4cb88a8719dd2b4b94b",
+      "bytes": 15937,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "docs/platform/model-inspection.md",
@@ -2571,9 +2620,10 @@
     },
     {
       "path": "docs/platform/network-setup.md",
-      "sha256": "0a636e5f35b260e8c0e21ce6f7956dbc3f4c0e9152aab4089f81c907cfbeb70d",
-      "bytes": 4113,
-      "mode": 420
+      "sha256": "508192ee7d1ce01286b14f0aef1c8227cb9f263bdd549a9da568473fa689a3fa",
+      "bytes": 4047,
+      "mode": 420,
+      "originalSha256": "0a636e5f35b260e8c0e21ce6f7956dbc3f4c0e9152aab4089f81c907cfbeb70d"
     },
     {
       "path": "docs/platform/pages-model-assets.md",
@@ -10683,15 +10733,17 @@
     },
     {
       "path": "skills/esp-online-tester/references/agent-workflows.md",
-      "sha256": "2363da1c7976f69a020160b19333fac9fe3c3951e12c0be3af1f55648963f4f3",
-      "bytes": 12212,
-      "mode": 420
+      "sha256": "55e034f8a80205f1717d6079ae2c2ce76ba661ef748046193be8e563ed3b2f43",
+      "bytes": 12136,
+      "mode": 420,
+      "originalSha256": "2363da1c7976f69a020160b19333fac9fe3c3951e12c0be3af1f55648963f4f3"
     },
     {
       "path": "skills/esp-online-tester/references/api.md",
-      "sha256": "89fb64d396bd385dace2f19c4b87138050bae2d0e81f3f3f11b48670ec36c942",
-      "bytes": 53471,
-      "mode": 420
+      "sha256": "72786ae244c8f532c87c11223e6842fc260cbf90660f4ac48fc0124362f8b23e",
+      "bytes": 53414,
+      "mode": 420,
+      "originalSha256": "89fb64d396bd385dace2f19c4b87138050bae2d0e81f3f3f11b48670ec36c942"
     },
     {
       "path": "skills/esp-online-tester/references/configuration.md",
@@ -12176,10 +12228,18 @@
       "mode": 420
     },
     {
+      "path": "tools/check-evidence-privacy-test.mjs",
+      "sha256": "e71a36bd04aaebf9176c2d319cb53913a2216c61235e400deb460249e5ded9c1",
+      "bytes": 5873,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/check-evidence-privacy.mjs",
-      "sha256": "0cc190c383359c172c6f7b4c3e6bb30e54215998a6499bb7eb5fe8bfe0c962f0",
-      "bytes": 1661,
-      "mode": 420
+      "sha256": "fae5d55dc971ec2816da426115e03a8a5a12cf5e64f1b291841fc84bd10d55c6",
+      "bytes": 7206,
+      "mode": 420,
+      "originalSha256": "0cc190c383359c172c6f7b4c3e6bb30e54215998a6499bb7eb5fe8bfe0c962f0"
     },
     {
       "path": "tools/check-expansion-accessory-ports-batch20.mjs",
@@ -12360,6 +12420,13 @@
       "sha256": "fd0d0997cd8e3b0f8e1622fa7b33d753f7dd5e8e9443cedae7c74c64c2f35c82",
       "bytes": 3635,
       "mode": 420
+    },
+    {
+      "path": "tools/check-material-import.py",
+      "sha256": "90994c60ef7de3c5c0d6a7a0d218b6025bcb1acbb2bf591166a59f7d3a6fd418",
+      "bytes": 3993,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/check-mini-scales-curved-arrow.mjs",
@@ -12819,9 +12886,10 @@
     },
     {
       "path": "tools/firmware-relay.mjs",
-      "sha256": "220dba806ce31c0496ec19a54b0d3c7ce5e559761a7b9dcf462f917301663d98",
-      "bytes": 9912,
-      "mode": 420
+      "sha256": "6762525fce90b642c76ce9de628c5d8e65fa23fb29dc10f1f021b237aa926d3a",
+      "bytes": 9902,
+      "mode": 420,
+      "originalSha256": "220dba806ce31c0496ec19a54b0d3c7ce5e559761a7b9dcf462f917301663d98"
     },
     {
       "path": "tools/firmware-release-source.mjs",
@@ -14475,9 +14543,10 @@
     },
     {
       "path": "tools/fixtures/workbench-ui-check.js",
-      "sha256": "84b2f81a2a709f57e20300f5239de8ee02089ef59ed0bb30317737ce7ad9c321",
-      "bytes": 10731,
-      "mode": 420
+      "sha256": "45522f59e52ee61ad165746db247e31c022904617b6fdb4e9d9bc83351fcbad3",
+      "bytes": 10693,
+      "mode": 420,
+      "originalSha256": "84b2f81a2a709f57e20300f5239de8ee02089ef59ed0bb30317737ce7ad9c321"
     },
     {
       "path": "tools/fma-sweep.mjs",
@@ -14601,9 +14670,10 @@
     },
     {
       "path": "tools/material-workspace.py",
-      "sha256": "6a80060d0b1dded453d5d5584a17c8dd98a86138a339859dae48fc803b2671c5",
-      "bytes": 31180,
-      "mode": 420
+      "sha256": "eea88918d60326e703347d46254e248ff114a9c421e7d646ad05b93972ded65f",
+      "bytes": 39095,
+      "mode": 420,
+      "originalSha256": "6a80060d0b1dded453d5d5584a17c8dd98a86138a339859dae48fc803b2671c5"
     },
     {
       "path": "tools/measure-m5-u188-bearing.py",
@@ -14625,27 +14695,31 @@
     },
     {
       "path": "tools/network-helper-test.mjs",
-      "sha256": "8fd837bd849afa05f675b2a68c36e1615cb70f5d0c776a741d006762532996f0",
-      "bytes": 11348,
-      "mode": 420
+      "sha256": "9ec91ae0097e6c363554753b646e9f1d2b13226ba344ee9341bb4655afdff312",
+      "bytes": 11343,
+      "mode": 420,
+      "originalSha256": "8fd837bd849afa05f675b2a68c36e1615cb70f5d0c776a741d006762532996f0"
     },
     {
       "path": "tools/network-helper.mjs",
-      "sha256": "dd65c2f427c405348e8c49fc9786c399080042d15b5b0bee99e6b68ef22830a4",
-      "bytes": 20462,
-      "mode": 420
+      "sha256": "f65ec9ea7378e97b571ef54f8841bb8459f8d0b820a36947cec43e1196b0ad97",
+      "bytes": 20433,
+      "mode": 420,
+      "originalSha256": "dd65c2f427c405348e8c49fc9786c399080042d15b5b0bee99e6b68ef22830a4"
     },
     {
       "path": "tools/network-relay-test.mjs",
-      "sha256": "5c15cca36709fd6c0d1c2e5dcbd8ec03ed203d0cd30015054d88660076f675a1",
-      "bytes": 12465,
-      "mode": 420
+      "sha256": "79ebac6fac926e4878dc29271d09038f5e360dc8101f3984812cc5b48652843f",
+      "bytes": 12460,
+      "mode": 420,
+      "originalSha256": "5c15cca36709fd6c0d1c2e5dcbd8ec03ed203d0cd30015054d88660076f675a1"
     },
     {
       "path": "tools/network-relay.mjs",
-      "sha256": "1643f09dd8953b59af626bae6dfaa4bd84c7d8b1e931c46546536c7720da73d6",
-      "bytes": 15932,
-      "mode": 420
+      "sha256": "885298405330446fd6551fb3ac22fafec969dbefbe0c0eefacaa561400822c85",
+      "bytes": 15922,
+      "mode": 420,
+      "originalSha256": "1643f09dd8953b59af626bae6dfaa4bd84c7d8b1e931c46546536c7720da73d6"
     },
     {
       "path": "tools/normalize-accessory-batch36-knowledge.py",
@@ -14775,9 +14849,10 @@
     },
     {
       "path": "tools/platform-analytics-test.mjs",
-      "sha256": "c89f4a1b1b4629228f6a3f23f31b415e408373b556daa2f908f7661dad3a4a91",
-      "bytes": 3321,
-      "mode": 420
+      "sha256": "380533da3e38fdaff7d5466838ee8cd5df177f884c8cd1623f79be4714c6a13f",
+      "bytes": 3288,
+      "mode": 420,
+      "originalSha256": "c89f4a1b1b4629228f6a3f23f31b415e408373b556daa2f908f7661dad3a4a91"
     },
     {
       "path": "tools/platform-app-image-test.mjs",
@@ -15069,15 +15144,17 @@
     },
     {
       "path": "tools/platform-firmware-relay-test.mjs",
-      "sha256": "011f882d18d3df6eb613ead8345fafcd25f6adb7fb83c79f0fdf1e005e91dccf",
-      "bytes": 12551,
-      "mode": 420
+      "sha256": "6f42f0493421b63081a02b5671df650ad649de0a924c2909c806f14370a89ce0",
+      "bytes": 12546,
+      "mode": 420,
+      "originalSha256": "011f882d18d3df6eb613ead8345fafcd25f6adb7fb83c79f0fdf1e005e91dccf"
     },
     {
       "path": "tools/platform-firmware-run-ui-test.mjs",
-      "sha256": "931eb08e939c032c37d7148a0a85a868c0b361c5cf0b703aa49dd2e992bcc989",
-      "bytes": 2214,
-      "mode": 420
+      "sha256": "8f77ad0708d1c41c019b37e0c0f9f39162af274823bf266d50f5f70da916766c",
+      "bytes": 2195,
+      "mode": 420,
+      "originalSha256": "931eb08e939c032c37d7148a0a85a868c0b361c5cf0b703aa49dd2e992bcc989"
     },
     {
       "path": "tools/platform-firmware-sync-test.mjs",
@@ -15603,9 +15680,10 @@
     },
     {
       "path": "tools/platform-pages-stage-test.mjs",
-      "sha256": "74e83a2831ff8b5f4950f8492e02586952f487b262ce3c70da1b4274f565ec3a",
-      "bytes": 12507,
-      "mode": 420
+      "sha256": "636e8023e2a0f30259e86249cdda4185e3c068e4d06232b5a1237a8fe8a77d94",
+      "bytes": 12956,
+      "mode": 420,
+      "originalSha256": "74e83a2831ff8b5f4950f8492e02586952f487b262ce3c70da1b4274f565ec3a"
     },
     {
       "path": "tools/platform-paperdiy-model-test.mjs",
@@ -15867,9 +15945,10 @@
     },
     {
       "path": "tools/platform-watchlist-test.mjs",
-      "sha256": "7653f3e102160f4ccc81fbcf0170fba6b353f8dd9520a6fa505f0eb8fea91333",
-      "bytes": 11857,
-      "mode": 420
+      "sha256": "5153609c9d830cb11f979ccb272bb8d4ff1734b451b1b04da342c1e2a7402c51",
+      "bytes": 11838,
+      "mode": 420,
+      "originalSha256": "7653f3e102160f4ccc81fbcf0170fba6b353f8dd9520a6fa505f0eb8fea91333"
     },
     {
       "path": "tools/platform-waveshare-c5-core-test.mjs",
@@ -17097,9 +17176,10 @@
     },
     {
       "path": "tools/requirements-platform-test.txt",
-      "sha256": "5ff79728000ed62f419548ebf8e552c390ba4264deffbf49a7990305993ab097",
-      "bytes": 279,
-      "mode": 420
+      "sha256": "3293ef1139f4c4ff8bb376cbbb42959d941c01612c5c097dc96343fdb9c5b589",
+      "bytes": 376,
+      "mode": 420,
+      "originalSha256": "5ff79728000ed62f419548ebf8e552c390ba4264deffbf49a7990305993ab097"
     },
     {
       "path": "tools/resolve-firmware-downloads.mjs",
@@ -17241,9 +17321,10 @@
     },
     {
       "path": "tools/stage-platform-pages.mjs",
-      "sha256": "d4b14bfa1e1c622d002c12522253f962ab516822932221b2f4ebb998ad4fd9d6",
-      "bytes": 12525,
-      "mode": 420
+      "sha256": "14ef0e92f89dfc5c4111183a775a572251cc28eb30eb3aff7e4aa25adb317227",
+      "bytes": 12646,
+      "mode": 420,
+      "originalSha256": "d4b14bfa1e1c622d002c12522253f962ab516822932221b2f4ebb998ad4fd9d6"
     },
     {
       "path": "tools/stickt2-browser-test.mjs",
@@ -17324,6 +17405,13 @@
       "mode": 420
     },
     {
+      "path": "tools/test-catalog-download-receipt.py",
+      "sha256": "a84513e422decfbc24f88a3a22c4dd1104a9c25f4d0ff15f1caa4c5f1701080c",
+      "bytes": 2830,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/test-m5-accessory-scope.py",
       "sha256": "261b01f78728762c7892a994ac3976e778d41ef2875f7f655ed4ab3f5d2db616",
       "bytes": 2517,
@@ -17361,9 +17449,17 @@
     },
     {
       "path": "tools/test-material-workspace.py",
-      "sha256": "3658d5b84688d5fdb816a7c43450c2f05f29ec64c62bae82f3b6313a8a6d0ce5",
-      "bytes": 15300,
-      "mode": 420
+      "sha256": "fb9bbf91afc968aac8ad38d7dd21b03231a449287c616cca55fd790ddfc72ae0",
+      "bytes": 28069,
+      "mode": 420,
+      "originalSha256": "3658d5b84688d5fdb816a7c43450c2f05f29ec64c62bae82f3b6313a8a6d0ce5"
+    },
+    {
+      "path": "tools/test-migration-workflows.py",
+      "sha256": "bac5278b8491b1fc10b7bf27c5124afb2e5f67fe54fab2689a478e39768f2817",
+      "bytes": 3436,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/test-product-model-exporter.py",
@@ -19749,15 +19845,17 @@
     },
     {
       "path": "web/index.html",
-      "sha256": "36f091d4a4ef4e325941bc0238091fde2f21293d1011a4778612175dbc9544b0",
-      "bytes": 575,
-      "mode": 420
+      "sha256": "cb0761134699634abbd0cb8719e70425c6f2e7dabcce8aa32284d93d7b54fc5d",
+      "bytes": 582,
+      "mode": 420,
+      "originalSha256": "36f091d4a4ef4e325941bc0238091fde2f21293d1011a4778612175dbc9544b0"
     },
     {
       "path": "web/llms.txt",
-      "sha256": "f45b9b7733d18e44de2d2bbfe3ef6b75217feac34d982392680e40cd3b433d94",
-      "bytes": 2861,
-      "mode": 420
+      "sha256": "edf0f3275efbe9856557bf442dee00b0c3f80c4870168641b0592584ba5dc40f",
+      "bytes": 2749,
+      "mode": 420,
+      "originalSha256": "f45b9b7733d18e44de2d2bbfe3ef6b75217feac34d982392680e40cd3b433d94"
     },
     {
       "path": "web/netmon.js",
@@ -19845,21 +19943,24 @@
     },
     {
       "path": "web/platform/agents.html",
-      "sha256": "ed2481c26e1efbbb70eb65f17370690398a96df2068079bb75707f2d0f4a7a2e",
-      "bytes": 5728,
-      "mode": 420
+      "sha256": "a7a53f07a7256d3f14bea8d1b4063d3e511fba96e53b96d643e9ce126626f752",
+      "bytes": 5644,
+      "mode": 420,
+      "originalSha256": "ed2481c26e1efbbb70eb65f17370690398a96df2068079bb75707f2d0f4a7a2e"
     },
     {
       "path": "web/platform/agents.md",
-      "sha256": "92fb605588ac23cd25fd3c3218bffa2bcc33e3f1b279531d341b697862fa7619",
-      "bytes": 3956,
-      "mode": 420
+      "sha256": "5a688fed6153bc9b260b7157a8d642197e1d7f6fad87ffc828098edbb09978de",
+      "bytes": 3720,
+      "mode": 420,
+      "originalSha256": "92fb605588ac23cd25fd3c3218bffa2bcc33e3f1b279531d341b697862fa7619"
     },
     {
       "path": "web/platform/analytics.js",
-      "sha256": "9c1bb06bba3de9f576a253071c1fbb7f2e16109a14cd98ac1f5988f3000bc63e",
-      "bytes": 2748,
-      "mode": 420
+      "sha256": "7621a8b21048b25e2c06e95f6417269c0f480a5a3a3668fabc25e56346a1db40",
+      "bytes": 2724,
+      "mode": 420,
+      "originalSha256": "9c1bb06bba3de9f576a253071c1fbb7f2e16109a14cd98ac1f5988f3000bc63e"
     },
     {
       "path": "web/platform/app-image.js",
@@ -19959,9 +20060,10 @@
     },
     {
       "path": "web/platform/bootstrap.js",
-      "sha256": "0d69d90677dd9cbef41faf147005a9580ecb3b71cfba2030455450520eec68f7",
-      "bytes": 1899,
-      "mode": 420
+      "sha256": "78e3f7f093b532dcfb5342bc80784a2a8d693096207ae4d61e80e34e02f3abc4",
+      "bytes": 1880,
+      "mode": 420,
+      "originalSha256": "0d69d90677dd9cbef41faf147005a9580ecb3b71cfba2030455450520eec68f7"
     },
     {
       "path": "web/platform/c5-wifi-driver-compat-ui.js",
@@ -20031,9 +20133,10 @@
     },
     {
       "path": "web/platform/catalog/adaptation-audit.json",
-      "sha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8",
+      "sha256": "8c96f8af3805614e8b13e0d0a3c61817433ad4f43d90c929c1e45b82ad16c105",
       "bytes": 2235949,
-      "mode": 420
+      "mode": 420,
+      "originalSha256": "cf2b5831bbe55f8bfe8915f931eb51df8f37dbabad2cf4abf58ce5d99f0815c8"
     },
     {
       "path": "web/platform/catalog/adaptation-inventories.json",
@@ -20481,9 +20584,10 @@
     },
     {
       "path": "web/platform/firmware-run-ui.js",
-      "sha256": "2e0decfc871368b0b4d0247ce1ef99c22199d1b804889cc304742acf729cae72",
-      "bytes": 5345,
-      "mode": 420
+      "sha256": "2fc7bcdf4d215099fbe417aa575a55b97ef89fe2c2343f29eb4914cbb2554d13",
+      "bytes": 5326,
+      "mode": 420,
+      "originalSha256": "2e0decfc871368b0b4d0247ce1ef99c22199d1b804889cc304742acf729cae72"
     },
     {
       "path": "web/platform/firmware-target.js",
@@ -20673,9 +20777,10 @@
     },
     {
       "path": "web/platform/index.html",
-      "sha256": "1d270a8b3d017e42b6b47fc89697ff5b1a84acefdf9dfd7e419e9eecca7adfad",
-      "bytes": 20059,
-      "mode": 420
+      "sha256": "b7a7c1f4bba61a4126dcc7f0c8257e892740fcacf53af6ff3b627308785c448d",
+      "bytes": 19978,
+      "mode": 420,
+      "originalSha256": "1d270a8b3d017e42b6b47fc89697ff5b1a84acefdf9dfd7e419e9eecca7adfad"
     },
     {
       "path": "web/platform/integration.html",
@@ -20687,6 +20792,12 @@
       "path": "web/platform/ip-geolocation.js",
       "sha256": "87d239dcd0ea62041407ec3ceecb00beb01e2bad1f4d70e0d9cf8d0bd347a6c1",
       "bytes": 4422,
+      "mode": 420
+    },
+    {
+      "path": "web/platform/knowledge/index.json",
+      "sha256": "c7e5af156fdd28b495f225ed1e595dad151e73b3a93708bf7843744d7b248892",
+      "bytes": 235755,
       "mode": 420
     },
     {
@@ -20727,9 +20838,10 @@
     },
     {
       "path": "web/platform/locales/en-agents.js",
-      "sha256": "ede1fc48f5e788fa990e478ae15514ac460b551a0fc6b89c30bff1104fafc8f1",
-      "bytes": 6597,
-      "mode": 420
+      "sha256": "520c7810241f79a492674147aebc5c7af55a25a98bb00c9c468bcbb1370cc879",
+      "bytes": 6581,
+      "mode": 420,
+      "originalSha256": "ede1fc48f5e788fa990e478ae15514ac460b551a0fc6b89c30bff1104fafc8f1"
     },
     {
       "path": "web/platform/locales/en-cloudzao.js",
@@ -20757,9 +20869,10 @@
     },
     {
       "path": "web/platform/locales/en.js",
-      "sha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5",
-      "bytes": 110791,
-      "mode": 420
+      "sha256": "d0841ca8e1b9c66c2bb738048ba5a3ec34cd965a10de65a8fa8981e3c6ea1a8e",
+      "bytes": 110848,
+      "mode": 420,
+      "originalSha256": "722deed0674e520295951ac62f6173ac84a193c2f5f029c9a6af466f3b05cda5"
     },
     {
       "path": "web/platform/lora-input.js",
@@ -20913,9 +21026,10 @@
     },
     {
       "path": "web/platform/network-ui.js",
-      "sha256": "337cb5e0b9835ffac5f1cdae7b1cb6e1e475ddd503e7832ce7081d4e89fdf13f",
-      "bytes": 12128,
-      "mode": 420
+      "sha256": "a76f368514032e5dfc8922069850ab70620b156dbaae13421b96eb56c9dc4e89",
+      "bytes": 12071,
+      "mode": 420,
+      "originalSha256": "337cb5e0b9835ffac5f1cdae7b1cb6e1e475ddd503e7832ce7081d4e89fdf13f"
     },
     {
       "path": "web/platform/package.json",
@@ -21039,9 +21153,10 @@
     },
     {
       "path": "web/platform/schemas/catalog.schema.json",
-      "sha256": "0a4d16e4345685eabfed620d5b39e2000aa4f885112ed99e5bc0aa8bc014e327",
-      "bytes": 26193,
-      "mode": 420
+      "sha256": "d79162a229146494dc7711da0de5644d45564c6001dbe2b16149410521b2cc4a",
+      "bytes": 26921,
+      "mode": 420,
+      "originalSha256": "0a4d16e4345685eabfed620d5b39e2000aa4f885112ed99e5bc0aa8bc014e327"
     },
     {
       "path": "web/platform/schemas/firmware-watchlist.schema.json",
@@ -21399,9 +21514,10 @@
     },
     {
       "path": "web/platform/watchlist.js",
-      "sha256": "9bf7644ec5b892b84b76c259de6a086d43694baf16574cad84a1ffd482e66ed7",
-      "bytes": 20286,
-      "mode": 420
+      "sha256": "dcf38d9438416f01081a3fc5a786a601df8f34ed4444caf324434f59ed92c468",
+      "bytes": 20267,
+      "mode": 420,
+      "originalSha256": "9bf7644ec5b892b84b76c259de6a086d43694baf16574cad84a1ffd482e66ed7"
     },
     {
       "path": "web/platform/waveshare-board-families.js",
@@ -22718,5 +22834,12 @@
       "mode": 420
     }
   ],
-  "catalogOwnership": "Core catalogs remain canonical; entity indexes are references, not duplicate catalog definitions."
+  "catalogOwnership": "Core catalogs remain canonical; entity indexes are references, not duplicate catalog definitions.",
+  "legacySource": {
+    "repository": "https://github.com/zhuzhe1983/esp-online-tester",
+    "revision": "cecd0261cfd5f05d47d45057b28a7e3cb8215149",
+    "revisionScope": "Local integrated snapshot ID; no claim that this commit is available from the legacy remote. Old Git objects/history are not imported.",
+    "sourceFiles": 30839,
+    "sourceBytes": 4762422951
+  }
 }
