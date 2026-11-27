@@ -4,7 +4,7 @@
 
 A static platform for complete ESP32 products: select a device, attach accessories, load real firmware, play with its controls, and automate the same session. Forked from [mikroverk/esp32sim](https://github.com/mikroverk/esp32sim); the MIT-licensed Rust emulator runs locally in a browser through WebAssembly.
 
-- [Open the platform](https://aiesp.github.io/web/platform/)
+- [Open the platform](https://aiesp.github.io/)
 - [Platform guide and capability boundaries](docs/platform/README.md)
 - [Coding-agent skill](skills/esp-online-tester/SKILL.md)
 - [Contribute products, accessories and firmware](docs/platform/contributing.md)
@@ -15,13 +15,13 @@ The platform lives under `web/platform/`, shares the upstream emulator in `web/w
 
 ## Materials, history and deployment
 
-[AIESP/web](https://github.com/AIESP/web) starts a new Git history from the preserved platform snapshot. Brand repositories are real pinned submodules under `materials/<brand>/`, each with `runtime/` and `sources/`; retained general research is in `archives/research-evidence/`. Keep upstream MIT licensing and manufacturer provenance with their original bytes.
+[AIESP/web](https://github.com/AIESP/web) is an official GitHub fork of [mikroverk/esp32sim](https://github.com/mikroverk/esp32sim). It retains official ancestry and the actual platform baseline `3bdb9582a910974e4e025d274d6ec61e5c481be6`; the migration does not import the old customized fork's history. `upstream-main` preserves the official tip captured during migration. GitHub can show pending upstream changes and offer Sync fork; conflicts still require review. Brand repositories are fresh pinned submodules under `materials/<brand>/`, each with `runtime/` and `sources/`; general research remains an optional private archive at `archives/research-evidence/`. Keep upstream MIT licensing and manufacturer provenance with their original bytes.
 
 Use `git submodule update --init --recursive` after checkout. Assemble `--profile runtime` before serving the site, or `--profile full` before complete validation and evidence review. Run `python3 tools/material-workspace.py verify --profile full` after full assembly. After intentional core edits, run `python3 tools/material-workspace.py refresh-core-lock` and commit `config/material-workspace.json` with the change.
 
-The live site is [https://aiesp.github.io/web/](https://aiesp.github.io/web/); its root redirects to `platform/` while retaining scene fragments and query parameters. Pages builds the exact triggering commit and stages a hash-verified public tree with a 1,000,000,000-byte limit. Firmware watching remains a separate manual and daily workflow; it refreshes the core lock with metadata changes and dispatches Pages explicitly.
+The live entry is [https://aiesp.github.io/](https://aiesp.github.io/), provided by the small `AIESP/aiesp.github.io` repository; it redirects to `/web/platform/` while retaining scene fragments and query parameters. A fresh workbench defaults to complete StackChan (`m5stack-k151`); explicit scene choices retain their identity. Pages builds the exact triggering commit and stages a hash-verified public tree with a 1,000,000,000-byte limit. Firmware watching remains a separate manual and daily workflow; it refreshes the core lock with metadata changes and dispatches Pages explicitly.
 
-Historical evidence retains its original repository names and commit IDs. Pre-migration IDs, including the source snapshot `cecd0261cfd5f05d47d45057b28a7e3cb8215149`, belong to [zhuzhe1983/esp-online-tester](https://github.com/zhuzhe1983/esp-online-tester), not this new history. Legacy baseline audits that require those objects must use a separately retained original checkout and an explicit source root/ref; do not import old objects into AIESP/web or treat a missing object as new acceptance. Current CI uses assembled evidence and self-contained receipts.
+Historical evidence retains its original repository names and commit IDs. Fork-specific pre-migration IDs, including the source snapshot `cecd0261cfd5f05d47d45057b28a7e3cb8215149`, belong to [zhuzhe1983/esp-online-tester](https://github.com/zhuzhe1983/esp-online-tester). Initial AIESP snapshot revisions are retained in [AIESP/web-snapshot-20261127](https://github.com/AIESP/web-snapshot-20261127). Official upstream ancestry is retained in this fork; the old fork-specific history is not. Legacy audits that require customized historical objects must use the retained original checkout and an explicit source root/ref. Current CI uses assembled evidence and self-contained receipts.
 
 ## LILYGO catalog coverage
 

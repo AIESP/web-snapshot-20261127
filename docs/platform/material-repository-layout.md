@@ -111,4 +111,4 @@ python3 tools/test-material-workspace.py
 python3 tools/material-workspace.py export --root <源快照checkout> --destination <新目录>
 ```
 
-导出结果为 `core/` 和 `split-report.json`，不会自行创建 Git 仓库、远端或 submodule。导出器仅在输出 core 中加入 `.gitignore` 和 CI/Pages 装配引导，输入仓库不变。迁移维护者先比对原始文件收据、角色与权利声明，再保存六个品牌仓库并注册真实 submodule；导出的 archive 是供授权内部留存与验收使用的普通目录，不注册公开 gitlink。应用已审核的核心迁移修改后，显式刷新当前 core 收据并保留原 SHA；不得在尚未比对原始字节时用刷新掩盖差异。新仓历史从快照开始，旧仓库和其他未合并工作区仍作为恢复与历史来源保留。
+导出结果为 `core/` 和 `split-report.json`，不会自行创建 Git 仓库、远端或 submodule。导出器仅在输出 core 中加入 `.gitignore` 和 CI/Pages 装配引导，输入仓库不变。迁移维护者先比对原始文件收据、角色与权利声明，再保存六个品牌仓库并注册真实 submodule；导出的 archive 是供授权内部留存与验收使用的普通目录，不注册公开 gitlink。应用已审核的核心迁移修改后，显式刷新当前 core 收据并保留原 SHA；不得在尚未比对原始字节时用刷新掩盖差异。品牌仓库从新快照开始；主仓保留官方上游 ancestry 及真实共同基线，以支持 GitHub Sync fork。旧定制仓库的历史不导入，旧工作区和未合并分支保留作恢复与历史来源。

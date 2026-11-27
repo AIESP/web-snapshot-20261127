@@ -1,8 +1,10 @@
 # AIESP 迁移记录
 
-来源是 `zhuzhe1983/esp-online-tester` 的本地整合快照 `cecd0261cfd5f05d47d45057b28a7e3cb8215149`。该 SHA 不表示旧远端含有此提交；新仓库独立初始化，不导入旧 Git 对象、分支或历史，保留原署名、许可与来源。
+来源是 `zhuzhe1983/esp-online-tester` 的本地整合快照 `cecd0261cfd5f05d47d45057b28a7e3cb8215149`。该 SHA 不表示旧远端含有此提交。按后续选择，主仓恢复为 `mikroverk/esp32sim` 的正式 GitHub fork，保留官方历史；旧定制仓库的历史不迁入。品牌仓仍独立初始化，原署名、许可与来源保留。
 
-主仓库为 [AIESP/web](https://github.com/AIESP/web)，Pages 入口为 <https://aiesp.github.io/web/>，工作台位于 `/web/platform/`。模拟器、UI、公共逻辑、目录与工具在主仓库；素材由以下真实 gitlink 固定版本。
+实际共同基线为 `3bdb9582a910974e4e025d274d6ec61e5c481be6`。`upstream-main` 保留迁移时官方 tip `62d99b74977aca0fae93a17ce064de494b491ec0`。当前平台树覆盖在共同基线上，保留现有功能；该 tip 比基线多188个待合入提交，GitHub可正确显示同步差异，冲突须审查合并。最初独立快照的提交保存在 `AIESP/web-snapshot-20261127`，不作为当前主分支祖先。
+
+主仓库为 [AIESP/web](https://github.com/AIESP/web)，组织入口为 <https://aiesp.github.io/>，直接跳转 `/web/platform/` 并保留查询参数和分享片段；入口仓库仅保存小型页面。模拟器、UI、公共逻辑、目录与工具在主仓库；素材由以下真实 gitlink 固定版本。首次打开默认 StackChan 整机，统计继续使用原 GA4 测量 ID，根入口不重复计数。
 
 | 仓库 | 挂载路径 | 主控索引 | 配件索引 | 材料包 |
 | --- | --- | ---: | ---: | ---: |
@@ -40,7 +42,7 @@ python3 -m http.server --bind 127.0.0.1 --directory web 8779
 
 ## 来源与验收
 
-素材字节、权限、坐标、URL、时间和授权保持原值。AIESP链接、CI、工具及schema修正作为显式核心覆盖，保留原SHA；运行 `python3 tools/check-material-import.py --source-root <legacy-checkout>` 可重新核对全部原路径、材料字节/模式和独立Git历史。
+素材字节、权限、坐标、URL、时间和授权保持原值。AIESP链接、CI、工具及schema修正作为显式核心覆盖，保留原SHA；运行 `python3 tools/check-material-import.py --source-root <legacy-checkout>` 可核对全部原路径、材料字节/模式、官方基线祖先及未导入旧定制提交。
 
 历史baseline审计须显式指向保留的旧工作区，旧SHA不当作新仓提交。常规CI/Pages/平台测试不依赖旧历史。迁移不新增固件或实物兼容声明，原厂trial、UNKNOWN及已知限制继续按型号记录。
 

@@ -163,15 +163,15 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "b31437f305e6d9d7cbaff66b9f4dfcb07090fa3e542f216ea2ff43841bce1dd6",
-      "bytes": 10925,
+      "sha256": "a807af78ce345e5ba1c10391f48c1682483a9cf7e022fafde7d6893589f920c7",
+      "bytes": 11377,
       "mode": 420,
       "originalSha256": "700a532e5c39133efbc9a06a363745b06fd52c270a9c963436438ebf1818ab3f"
     },
     {
       "path": "AIESP-MIGRATION.md",
-      "sha256": "4bb341680a9190af31865e5fba6f9cc2826789eca8ddbe77f46a38868c129762",
-      "bytes": 4160,
+      "sha256": "40f289ed2a535644259c961a2d31e5f60b365582d69efab96a5201b1920090fb",
+      "bytes": 4873,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "36834ab2af4117ae1432f1527995a52239e390ce0ce5f667fda6b0feaae268be"
@@ -210,8 +210,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "95b329ba77e523d05fd99b190e5a332d4a39dc0502981d271e600ad28c600ade",
-      "bytes": 12448,
+      "sha256": "c0d040bc77876c7e4c67d768e7c2446f45003ecffe50e8813b4f70842fc1b9d8",
+      "bytes": 13109,
       "mode": 420,
       "originalSha256": "4eee4e2941983a073fd1b64c8b4938f0fa1e6f53825d5fe476f9f0dfc47f48c0"
     },
@@ -1925,8 +1925,8 @@
     },
     {
       "path": "docs/platform/material-repository-layout.md",
-      "sha256": "7162c19d11516daee3749e12226dfc8a7bea01e743f430185b747c3840b2353e",
-      "bytes": 12269,
+      "sha256": "74e07bb6a1fc6de691343c9c83404cfbe6c72bffafded2a2decc2e98d5b9f47f",
+      "bytes": 12383,
       "mode": 420,
       "originalSha256": "c3e88ed6703cdb591409750daa47018f999c951478305d85d478b0a0ed64a856"
     },
@@ -12433,10 +12433,11 @@
     },
     {
       "path": "tools/check-material-import.py",
-      "sha256": "90994c60ef7de3c5c0d6a7a0d218b6025bcb1acbb2bf591166a59f7d3a6fd418",
-      "bytes": 3993,
+      "sha256": "5fd2bede8774e876391a98442e30a4ac96fcf04218ca8bbce2b5773a75d081ff",
+      "bytes": 5126,
       "mode": 420,
-      "addedAfterImport": true
+      "addedAfterImport": true,
+      "originalSha256": "90994c60ef7de3c5c0d6a7a0d218b6025bcb1acbb2bf591166a59f7d3a6fd418"
     },
     {
       "path": "tools/check-mini-scales-curved-arrow.mjs",
@@ -14866,9 +14867,10 @@
     },
     {
       "path": "tools/platform-app-image-test.mjs",
-      "sha256": "e4828f6f4208553a832cbbeeb897fca299e6a0286319e52a89bce782116dec62",
-      "bytes": 3944,
-      "mode": 420
+      "sha256": "62a57c0ee3bb66b860abaab1d47a013985e89b05619126451fb1cdb757f7f1c3",
+      "bytes": 3964,
+      "mode": 420,
+      "originalSha256": "e4828f6f4208553a832cbbeeb897fca299e6a0286319e52a89bce782116dec62"
     },
     {
       "path": "tools/platform-assembly-test.mjs",
@@ -15047,9 +15049,10 @@
     },
     {
       "path": "tools/platform-config-test.mjs",
-      "sha256": "d37ad4edef64cd010624986b3d4c8d4e6d8b6d8a9f8ba577357adf63f1505cb9",
-      "bytes": 20194,
-      "mode": 420
+      "sha256": "69d63a66b738e37bfe95da6ad349ef13a0e68d8922f3b4b1af2923e1ccfad184",
+      "bytes": 20215,
+      "mode": 420,
+      "originalSha256": "d37ad4edef64cd010624986b3d4c8d4e6d8b6d8a9f8ba577357adf63f1505cb9"
     },
     {
       "path": "tools/platform-connection-coverage-test.mjs",
@@ -15086,6 +15089,13 @@
       "sha256": "1327b36b93b4685137793a8650b685ffabc6a10efdf9c70fa533005051d10a9c",
       "bytes": 3786,
       "mode": 420
+    },
+    {
+      "path": "tools/platform-default-product-test.mjs",
+      "sha256": "c8d5e2312b94bffa4bea753c080aa21564e065ad7ebf7d0a38e4dd9ade1d6f56",
+      "bytes": 3087,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/platform-device-storage-test.mjs",
@@ -20110,9 +20120,10 @@
     },
     {
       "path": "web/platform/catalog.js",
-      "sha256": "4bb4250e64f89c0032d12e15186510028744400917d00c3311317e1401251a33",
-      "bytes": 31976,
-      "mode": 420
+      "sha256": "8685afc07efa79a2204571994efbe35973ff891bee945cc6162052dff5bedfdd",
+      "bytes": 32025,
+      "mode": 420,
+      "originalSha256": "4bb4250e64f89c0032d12e15186510028744400917d00c3311317e1401251a33"
     },
     {
       "path": "web/platform/catalog/accessories.json",
@@ -22851,8 +22862,18 @@
   "legacySource": {
     "repository": "https://github.com/zhuzhe1983/esp-online-tester",
     "revision": "cecd0261cfd5f05d47d45057b28a7e3cb8215149",
-    "revisionScope": "Local integrated snapshot ID; no claim that this commit is available from the legacy remote. Old Git objects/history are not imported.",
+    "revisionScope": "Local integrated snapshot ID; no claim this commit is available from the legacy remote. Customized fork history is excluded; official mikroverk/esp32sim ancestry is retained.",
     "sourceFiles": 30839,
     "sourceBytes": 4762422951
+  },
+  "historyPolicy": {
+    "mode": "upstream-fork",
+    "upstreamRepository": "https://github.com/mikroverk/esp32sim",
+    "upstreamBaseCommit": "3bdb9582a910974e4e025d274d6ec61e5c481be6",
+    "upstreamTipAtMigration": "62d99b74977aca0fae93a17ce064de494b491ec0",
+    "officialTipBranch": "upstream-main",
+    "pendingUpstreamCommitsAtMigration": 188,
+    "snapshotRepository": "https://github.com/AIESP/web-snapshot-20261127",
+    "customizedLegacyHistoryImported": false
   }
 }
