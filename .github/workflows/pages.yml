@@ -1,0 +1,121 @@
+name: pages
+# Build the WebAssembly emulator and publish web/ to GitHub Pages: the emulator, the public demo
+# firmware under web/wasm/fw/public, and what tools/fetch-demo-assets.sh fetches, the same files a
+# local checkout needs: the mask ROM ELFs (Apache-2.0, espressif/esp-rom-elfs), xterm.js for the
+# Terminal tab (MIT, pinned by version and hash) and the Linux-on-esp32-S3 flash image (GPL-3.0,
+# svermigo/Linux-on-esp32-S3, pinned by commit and hash).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  firmware-catalog:
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/check-firmware-update.yml
+    with:
+      ref: ${{ github.sha }}
+      deploy: false
+  build:
+    needs: firmware-catalog
+    # Playwright 1.57.0 supports Ubuntu 24.04, not the newer ubuntu-latest image.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          ref: ${{ needs.firmware-catalog.outputs.commit_sha }}
+      - name: Assemble pinned material repositories
+        run: python3 tools/material-workspace.py assemble --profile full
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate public catalog schemas
+        run: |
+          python -m pip install -r tools/requirements-platform-test.txt
+          python tools/validate-platform-catalog.py
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the wasm module
+        run: tools/wasm-build.sh
+      - name: Production WASM sections (no DWARF, profile names retained)
+        run: node tools/check-wasm-sections.mjs web/wasm/esp32sim.wasm
+      - name: Fetch the demo assets (mask ROM ELFs, xterm.js, the Linux-on-esp32-S3 image)
+        run: tools/fetch-demo-assets.sh
+      # pocket-tank's bootloader, partition table and app are committed under web/wasm/fw/public/ (its
+      # installer site answers runners with other bytes); this checks their hashes and fetches the model
+      # from GitHub.
+      - name: Fetch the pocket-tank model (MIT, mediacutlet/pocket-tank, pinned by SHA-256)
+        run: tools/fetch-pocket-tank.sh
+      - name: Validate product platform and real StopWatch execution
+        run: |
+          node --test tools/platform-*-test.mjs
+          node tools/check-waveshare-stat-order.mjs
+          node tools/platform-recording-test.mjs --real
+          node tools/wasm-test.mjs demo-stopwatch
+      - name: Verify LilyGO models and actual guest input in Chromium
+        run: |
+          npm install --prefix "${{ runner.temp }}/lilygo-browser" --ignore-scripts --no-audit --no-fund playwright@1.57.0
+          "${{ runner.temp }}/lilygo-browser/node_modules/.bin/playwright" install --with-deps chromium
+          export NODE_PATH="${{ runner.temp }}/lilygo-browser/node_modules"
+          export CHROMIUM_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory web > "${{ runner.temp }}/lilygo-preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid"' EXIT
+          for attempt in {1..40}; do
+            if curl --silent --fail http://127.0.0.1:8765/platform/ > /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --silent --fail http://127.0.0.1:8765/platform/ > /dev/null
+          node tools/check-lilygo-expansion-browser.mjs --url http://127.0.0.1:8765/platform/ --output "${{ runner.temp }}/lilygo-browser-results"
+      - name: Retain LilyGO browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lilygo-browser-review
+          path: ${{ runner.temp }}/lilygo-browser-results
+          if-no-files-found: ignore
+      - name: Publish the coding-agent skills
+        run: |
+          cp -R skills/esp-online-tester web/platform/skill
+          cp -R skills/esp-product-onboarding web/platform/onboarding-skill
+      - name: Version-stamp the script and module URLs (Pages caches for 10 minutes)
+        run: |
+          v=$(git rev-parse --short=8 HEAD)
+          sed -i "s|src=\"emu.js\"|src=\"emu.js?v=$v\"|; s|src=\"workbench.js\"|src=\"workbench.js?v=$v\"|; s|href=\"workbench.css\"|href=\"workbench.css?v=$v\"|" web/run.html
+          sed -i "s|'wasm/worker.js'|'wasm/worker.js?v=$v'|; s|fetch('wasm/esp32sim.wasm')|fetch('wasm/esp32sim.wasm?v=$v')|" web/emu.js
+          test "$(grep -o "v=$v" web/run.html | wc -l)" -eq 3
+          grep -c "v=$v" web/run.html web/emu.js
+      - name: Stage public site without internal diagnostic firmware
+        # Rust's target cache can restore a previous target/pages. Stage outside
+        # that cache, with a fresh directory for every workflow attempt.
+        run: |
+          node tools/stage-platform-pages.mjs web "${{ runner.temp }}/esp-platform-pages-${{ github.run_id }}-${{ github.run_attempt }}"
+          node tools/check-staged-model-assets.mjs web "${{ runner.temp }}/esp-platform-pages-${{ github.run_id }}-${{ github.run_attempt }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/esp-platform-pages-${{ github.run_id }}-${{ github.run_attempt }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,572 @@
+#!/usr/bin/env python3
+"""Export a tracked snapshot into a small core and optional material repositories.
+
+No Git history, remotes, submodule registrations or input files are changed.
+Materialize legacy paths before using the unchanged static site/model builders.
+"""
+import argparse
+import collections
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVES = ('docs/research/', 'docs/platform/research/', 'docs/platform/evidence/', 'docs/evidence/')
+BRANDS = {
+    'waveshare': {'name': 'Waveshare', 'prefixes': ['waveshare-']},
+    'm5stack': {'name': 'M5Stack', 'prefixes': ['m5stack-', 'm5-', 'arduino-nesso']},
+    'seeed': {'name': 'Seeed Studio', 'prefixes': ['seeed-']},
+    'lilygo': {'name': 'LILYGO', 'prefixes': ['lilygo-']},
+    'cloudzao': {'name': 'CloudZao', 'prefixes': ['cloudzao-', 'metalio-']},
+    'espressif': {'name': 'Espressif', 'prefixes': ['espressif-']},
+    'common': {'name': 'Common', 'prefixes': []},
+}
+ASSETS = 'web/platform/assets/'
+KNOWLEDGE = 'web/platform/knowledge/'
+LAYOUT = 'config/material-workspace.json'
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+
+
+def safe_path(root, name):
+    if not isinstance(name, str) or not name or '\\' in name or '\0' in name:
+        raise ValueError('Invalid relative material path')
+    parts = PurePosixPath(name)
+    if parts.is_absolute() or any(p in ('..', '.') for p in name.split('/')) or '' in name.split('/'):
+        raise ValueError('Material path must be relative and cannot escape its root: ' + name)
+    result = root.joinpath(*parts.parts)
+    current = root
+    if root.is_symlink():
+        raise ValueError('Refusing symlink root')
+    for part in parts.parts:
+        current /= part
+        if current.is_symlink():
+            raise ValueError('Refusing symlink material path: ' + name)
+    if not result.resolve().is_relative_to(root.resolve()):
+        raise ValueError('Material path escapes its root')
+    return result
+
+
+def copy_bytes(source, destination, mode=0o644):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open('xb') as output, source.open('rb') as stream:
+        shutil.copyfileobj(stream, output, 1024 * 1024)
+    destination.chmod(mode)
+
+
+def tracked_snapshot(root):
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+    tree = subprocess.check_output(['git', 'ls-tree', '-r', '-l', '-z', 'HEAD'], cwd=root)
+    records = []
+    for row in tree.split(b'\0'):
+        if not row:
+            continue
+        header, raw_name = row.split(b'\t', 1)
+        mode, kind, oid, size = header.split()
+        name = raw_name.decode()
+        if kind != b'blob' or mode not in (b'100644', b'100755'):
+            raise ValueError('Export needs a regular-file snapshot; unsupported entry: ' + name)
+        path = safe_path(root, name)
+        data = path.read_bytes()
+        algorithm = hashlib.sha1 if len(oid) == 40 else hashlib.sha256
+        actual = algorithm(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+        if actual != oid.decode() or len(data) != int(size):
+            raise ValueError('Tracked file differs from HEAD; commit or choose another snapshot: ' + name)
+        records.append({'path': name, 'sha256': digest(data), 'bytes': len(data),
+                        'mode': 0o755 if mode == b'100755' else 0o644})
+    # Untracked and ignored downloads/builds are deliberately not exported.
+    return commit, records
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from strings(item)
+
+
+def brand_for(name):
+    for slug, brand in BRANDS.items():
+        if any(name.lower().startswith(prefix) for prefix in brand['prefixes']):
+            return slug
+    return 'common'
+
+
+def asset_reference(value):
+    if isinstance(value, str) and re.match(r'^(?:\./)?assets/', value):
+        return 'web/platform/' + value.removeprefix('./').split('?')[0].split('#')[0]
+    return None
+
+
+def inventory(root, records):
+    paths = {r['path'] for r in records}
+    folders = {p.split('/')[3] for p in paths if p.startswith(ASSETS)}
+    owners = collections.defaultdict(list)
+    entities = {brand: {'controllers': [], 'accessories': []} for brand in BRANDS}
+    name_brands = {v['name']: k for k, v in BRANDS.items()}
+    overrides_path = root / 'tools/material-role-overrides.json'
+    overrides = json.loads(overrides_path.read_text()) if overrides_path.exists() else {'schemaVersion': 1, 'products': {}}
+    if overrides.get('schemaVersion') != 1:
+        raise ValueError('Unsupported material role overrides')
+    product_ids = set()
+    live = set()
+    for catalog, role in [('products', 'controllers'), ('accessories', 'accessories')]:
+        items = json.loads((root / f'web/platform/catalog/{catalog}.json').read_text())['items']
+        for item in items:
+            identity = item['id']
+            if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', identity):
+                raise ValueError('Unsafe catalog identity: ' + identity)
+            brand = name_brands.get(item.get('manufacturer'))
+            if brand is None:
+                raise ValueError('Unmapped manufacturer: ' + str(item.get('manufacturer')))
+            if catalog == 'products':
+                product_ids.add(identity)
+            override = overrides['products'].get(identity) if catalog == 'products' else None
+            roles = override['roles'] if override else [role]
+            if not roles or len(roles) != len(set(roles)) or not set(roles).issubset({'controllers', 'accessories'}):
+                raise ValueError('Invalid material roles: ' + identity)
+            if override:
+                if not override.get('basis') or not override.get('references'):
+                    raise ValueError('Material role override needs retained evidence: ' + identity)
+                for reference in override['references']:
+                    if reference not in paths:
+                        raise ValueError('Missing material role evidence: ' + reference)
+            owned = {identity} if identity in folders else set()
+            for value in strings(item):
+                reference = asset_reference(value)
+                if reference:
+                    live.add(reference)
+                    owned.add(reference.split('/')[3])
+            entity = {'id': identity, 'name': item.get('name'), 'sku': item.get('sku'),
+                      'catalog': f'web/platform/catalog/{catalog}.json', 'assetFolders': sorted(owned),
+                      'knowledgeUrl': item.get('knowledgeUrl'), 'catalogRoles': item.get('catalogRoles'),
+                      'materialRoles': roles, 'roleBasis': override or {'basis': 'Existing catalog membership'}}
+            for material_role in roles:
+                entities[brand][material_role].append(entity)
+                for folder in owned:
+                    owners[folder].append({'brand': brand, 'role': material_role, 'id': identity})
+    if not set(overrides['products']).issubset(product_ids):
+        raise ValueError('Material role override references an absent product')
+    for identity, override in overrides['products'].items():
+        accessory_id = override.get('accessoryId')
+        if accessory_id is None:
+            continue
+        if override['roles'] != ['accessories'] or not isinstance(accessory_id, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', accessory_id):
+            raise ValueError('Accessory alias must name one accessory-only identity: ' + identity)
+        matches = [(brand, entity) for brand, roles in entities.items()
+                   for entity in roles['accessories'] if entity['id'] == identity]
+        if len(matches) != 1:
+            raise ValueError('Accessory alias needs one source product: ' + identity)
+        brand, internal = matches[0]
+        targets = [entity for entity in entities[brand]['accessories']
+                   if entity['id'] == accessory_id and entity['catalog'].endswith('/accessories.json')]
+        if len(targets) != 1 or accessory_id == identity:
+            raise ValueError('Accessory alias needs an existing same-brand accessory: ' + identity)
+        target = targets[0]
+        if internal.get('sku') and target.get('sku') and internal['sku'].upper() != target['sku'].upper():
+            raise ValueError('Accessory alias SKU mismatch: ' + identity)
+        target.setdefault('internalFirmwareTargets', []).append(internal)
+        target['assetFolders'] = sorted(set(target['assetFolders']) | set(internal['assetFolders']))
+        entities[brand]['accessories'].remove(internal)
+        for folder in internal['assetFolders']:
+            for owner in owners[folder]:
+                if owner['brand'] == brand and owner['role'] == 'accessories' and owner['id'] == identity:
+                    owner.update(id=accessory_id, sourceProductId=identity)
+    folder_brands = {}
+    for folder in folders:
+        brands = {owner['brand'] for owner in owners[folder]}
+        if len(brands) > 1:
+            raise ValueError('Cross-brand model needs an explicit common-material policy: ' + folder)
+        folder_brands[folder] = next(iter(brands)) if brands else brand_for(folder)
+    for path in paths:
+        if not path.startswith(ASSETS) or not path.endswith('/model.json'):
+            continue
+        model = json.loads((root / path).read_text())
+        parent = PurePosixPath(path).parent
+        dependencies = [model.get('binary')]
+        dependencies += [part['texture'].get('file') for part in model.get('parts', [])
+                         if isinstance(part.get('texture'), dict)]
+        dependencies += [part.get('texture') for part in model.get('derivedParts', [])
+                         if part.get('kind') in ('label', 'photo-surface')]
+        dependencies += [texture.get('file') for texture in model.get('textures', []) if isinstance(texture, dict)]
+        for name in filter(None, dependencies):
+            dependency = (parent / name).as_posix()
+            safe_path(root, dependency)
+            if dependency not in paths:
+                raise ValueError('Missing tracked model dependency: ' + dependency)
+            live.add(dependency)
+        for photo in model.get('referencePhotos', []):
+            if not isinstance(photo, dict) or not photo.get('file'):
+                continue
+            dependency = (parent / photo['file']).as_posix()
+            shared = dependency not in paths and photo.get('sharedAssetProductId')
+            if shared:
+                dependency = ASSETS + photo['sharedAssetProductId'] + '/' + photo['file']
+            safe_path(root, dependency)
+            if dependency not in paths:
+                raise ValueError('Missing tracked reference photograph: ' + dependency)
+            # Local crops can cite their original photo hash. Only a shared-file
+            # fallback uses sourceSha256 as the identity of the bytes loaded here.
+            if shared and digest((root / dependency).read_bytes()) != photo.get('sourceSha256'):
+                raise ValueError('Shared reference photograph identity mismatch: ' + dependency)
+            live.add(dependency)
+    # Keep existing review downloads and image galleries working.
+    retained = {'m5stack-stopwatch', 'm5stack-papermono', 'm5stack-gps-u032-v11', 'm5stack-mosaico'}
+    for path in paths:
+        if path.startswith('web/platform/') and re.search(r'(?:model-review|review-lane-\d+)\.js$', path):
+            retained.update(re.findall(r'[\'"](m5stack-[a-z0-9-]+)[\'"]', (root / path).read_text()))
+    live.update({ASSETS + 'm5stack-stopwatch/source.stl', ASSETS + 'm5stack-papermono/source.stl'} & paths)
+    return {'entities': entities, 'owners': dict(owners), 'folderBrands': folder_brands,
+            'live': live, 'reviewImages': retained}
+
+
+def classify(record, info):
+    path = record['path']
+    if path.startswith(ARCHIVES):
+        return 'research-evidence'
+    if path.startswith(KNOWLEDGE):
+        return brand_for(PurePosixPath(path).stem) + '-runtime'
+    if not path.startswith(ASSETS):
+        return None
+    folder = path.split('/')[3]
+    brand = info['folderBrands'][folder]
+    name = PurePosixPath(path).name
+    runtime = path in info['live'] or bool(re.search(r'\.(?:json(?:\.gz)?|md|txt|svg)$', name, re.I))
+    if folder in info['reviewImages'] and re.search(r'\.(?:png|jpe?g|webp|svg)$', name, re.I):
+        runtime = True
+    if name == 'model-plan.json':
+        runtime = False
+    return brand + ('-runtime' if runtime else '-sources')
+
+
+def module_path(module):
+    if module == 'research-evidence':
+        return 'archives/research-evidence'
+    brand, kind = module.rsplit('-', 1)
+    if brand not in BRANDS or kind not in ('runtime', 'sources'):
+        raise ValueError('Unknown material module: ' + module)
+    return f'materials/{brand}/{kind}'
+
+
+def storage_name(record):
+    path = record['path']
+    if path.startswith(ASSETS):
+        suffix = path.removeprefix(ASSETS)
+        if re.search(r'\.(?:json|md|txt|svg)$', suffix, re.I):
+            return 'models/' + suffix
+    if path.startswith(KNOWLEDGE):
+        return 'knowledge/' + path.removeprefix(KNOWLEDGE)
+    extension = ''.join(PurePosixPath(path).suffixes[-2:]) if path.endswith('.gz') else PurePosixPath(path).suffix
+    return 'objects/' + record['sha256'][:2] + '/' + record['sha256'] + extension.lower()
+
+
+def module_readme(module):
+    if module == 'research-evidence':
+        return '# Research and verification archive\n\nOptional retained research/evidence; no Git history or local download caches.\nRestore logical paths with `material-workspace.py assemble --profile full`.\n'
+    brand, kind = module.rsplit('-', 1)
+    return (f'# {BRANDS[brand]["name"]} {kind}\n\n'
+            'Controllers and accessories have separate indexes, including empty reserved directories.\n'
+            'A programmable accessory can appear in both indexes without copying its model.\n'
+            '`manifest.json` maps original paths to SHA-256-pinned local objects. Identical bytes are stored once per brand; '
+            'source manifests may refer to the matching runtime module. Original URLs, rights and evidence bytes are preserved.\n'
+            'Use the core assembly tool; objects are not executable product plug-ins.\n')
+
+
+def bootstrap_workflow(data):
+    text = data.decode()
+    lines = text.splitlines(keepends=True)
+    output = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        match = re.match(r'^(\s*)- uses: actions/checkout@', line)
+        if not match:
+            output.append(line)
+            i += 1
+            continue
+        indent = match[1]
+        block = [line]
+        i += 1
+        while i < len(lines) and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) > len(indent)):
+            block.append(lines[i])
+            i += 1
+        if not any(re.match(r'^\s*with:\s*$', value) for value in block):
+            block += [indent + '  with:\n', indent + '    submodules: recursive\n']
+        elif not any(re.match(r'^\s*submodules:', value) for value in block):
+            at = next(n for n, value in enumerate(block) if re.match(r'^\s*with:\s*$', value))
+            block.insert(at + 1, indent + '    submodules: recursive\n')
+        output.extend(block)
+        output += [indent + '- name: Assemble pinned material repositories\n',
+                   indent + '  run: python3 tools/material-workspace.py assemble --profile full\n']
+    return ''.join(output).encode()
+
+
+def core_ignore_rules(root, core_records):
+    extra = ('\n# Material module payloads and assembled compatibility paths\n/materials/\n/archives/research-evidence/\n'
+             '/web/platform/assets/\n/web/platform/knowledge/\n' + ''.join('/' + p + '\n' for p in ARCHIVES))
+    # A fresh index does not inherit the old repository's already-tracked
+    # exceptions (for example the documentation PNG logos).
+    ignored = subprocess.run(['git', 'check-ignore', '--no-index', '--stdin', '-z'], cwd=root,
+                             input=b'\0'.join(row['path'].encode() for row in core_records) + b'\0',
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if ignored.returncode not in (0, 1):
+        raise ValueError('Cannot inspect fresh-index ignore rules')
+    exceptions = [name.decode() for name in ignored.stdout.split(b'\0') if name]
+    if exceptions:
+        extra += '\n# Preserve explicitly tracked inputs in the new initial index.\n'
+        for name in exceptions:
+            for character in '*?[] ':
+                name = name.replace(character, '\\' + character)
+            extra += '!/' + name + '\n'
+    return extra.encode(), exceptions
+
+
+def export_workspace(root, destination):
+    if destination.exists():
+        raise ValueError('Export destination already exists; choose a new directory')
+    if destination.is_relative_to(root / 'web') or destination == root:
+        raise ValueError('Export destination cannot overwrite the live project')
+    commit, records = tracked_snapshot(root)
+    info = inventory(root, records)
+    destination.mkdir(parents=True)
+    core = destination / 'core'
+    core.mkdir()
+    modules = {f'{brand}-{kind}': {'schemaVersion': 1, 'id': f'{brand}-{kind}', 'files': []}
+               for brand in BRANDS for kind in ('runtime', 'sources')}
+    modules['research-evidence'] = {'schemaVersion': 1, 'id': 'research-evidence', 'files': []}
+    grouped = collections.defaultdict(list)
+    core_records = []
+    for record in records:
+        module = classify(record, info)
+        if module:
+            brand = module.rsplit('-', 1)[0] if module != 'research-evidence' else module
+            grouped[(brand, record['sha256'])].append((module, record))
+        else:
+            copy_bytes(root / record['path'], core / record['path'], record['mode'])
+            core_records.append(dict(record))
+    stored_bytes = collections.Counter()
+    for group in grouped.values():
+        # Runtime never depends on an optional source checkout.
+        group.sort(key=lambda pair: (not pair[0].endswith('-runtime'), pair[1]['path']))
+        owner, original = group[0]
+        stored = storage_name(original)
+        copy_bytes(root / original['path'], core / module_path(owner) / stored)
+        stored_bytes[owner] += original['bytes']
+        for module, record in group:
+            modules[module]['files'].append({**record, 'storage': {'module': owner, 'path': stored}})
+    report = {'schemaVersion': 1, 'sourceCommit': commit, 'sourceFiles': len(records),
+              'sourceBytes': sum(r['bytes'] for r in records), 'brands': [], 'modules': []}
+    for brand, roles in info['entities'].items():
+        for kind in ('runtime', 'sources'):
+            location = core / module_path(brand + '-' + kind)
+            for role, entities in roles.items():
+                for entity in entities:
+                    write_json(location / role / entity['id'] / 'index.json', entity)
+                (location / role).mkdir(parents=True, exist_ok=True)
+                (location / role / 'README.md').write_text(
+                    f'# {BRANDS[brand]["name"]} {role}\n\n'
+                    f'{len(entities)} current catalog entries. This directory is reserved even when empty.\n'
+                    'Catalog role is preserved; presence here does not establish firmware or physical compatibility.\n')
+            shared = {folder: info['owners'].get(folder, []) for folder, owner in info['folderBrands'].items() if owner == brand}
+            write_json(location / 'shared' / 'model-owners.json', shared)
+        report['brands'].append({'id': brand, 'name': BRANDS[brand]['name'],
+                                 'controllers': len(roles['controllers']), 'accessories': len(roles['accessories']),
+                                 'assetFolders': sum(owner == brand for owner in info['folderBrands'].values())})
+    module_config = []
+    for module, manifest in modules.items():
+        manifest['files'].sort(key=lambda entry: entry['path'])
+        dependencies = sorted({entry['storage']['module'] for entry in manifest['files']} - {module})
+        manifest['dependencies'] = dependencies
+        location = core / module_path(module)
+        location.mkdir(parents=True, exist_ok=True)
+        (location / 'README.md').write_text(module_readme(module))
+        generated = [location / 'README.md']
+        for section in ('controllers', 'accessories', 'shared'):
+            if (location / section).exists():
+                generated.extend(path for path in (location / section).rglob('*') if path.is_file())
+        manifest['metadataFiles'] = [{'path': path.relative_to(location).as_posix(),
+                                      'sha256': digest(path.read_bytes()), 'bytes': path.stat().st_size}
+                                     for path in sorted(generated)]
+        write_json(location / 'manifest.json', manifest)
+        module_config.append({'id': module, 'path': module_path(module),
+                              'profile': 'runtime' if module.endswith('-runtime') else 'full',
+                              'manifestSha256': digest((location / 'manifest.json').read_bytes())})
+        report['modules'].append({'id': module, 'logicalFiles': len(manifest['files']),
+                                  'logicalBytes': sum(entry['bytes'] for entry in manifest['files']),
+                                  'uniquePayloadBytes': stored_bytes[module],
+                                  'packageBytes': sum(path.stat().st_size for path in location.rglob('*') if path.is_file()),
+                                  'dependencies': dependencies})
+    # Only the prospective new core receives bootstrap changes; the input checkout stays untouched.
+    overlays = []
+    ignore = core / '.gitignore'
+    extra, exceptions = core_ignore_rules(root, core_records)
+    ignore.write_bytes(ignore.read_bytes() + extra)
+    overlays.append('.gitignore')
+    for name in ['.github/workflows/ci.yml', '.github/workflows/pages.yml']:
+        path = core / name
+        if path.exists():
+            path.write_bytes(bootstrap_workflow(path.read_bytes()))
+            overlays.append(name)
+    for record in core_records:
+        if record['path'] in overlays:
+            record['originalSha256'] = record['sha256']
+            record['sha256'] = digest((core / record['path']).read_bytes())
+            record['bytes'] = (core / record['path']).stat().st_size
+    write_json(core / LAYOUT, {'schemaVersion': 1, 'sourceCommit': commit, 'modules': module_config,
+                              'coreFiles': core_records, 'catalogOwnership': 'Core catalogs remain canonical; entity indexes are references, not duplicate catalog definitions.'})
+    report['coreTrackedPayloadBytes'] = sum(r['bytes'] for r in core_records)
+    report['materialPayloadBytes'] = sum(stored_bytes.values())
+    report['identicalMaterialBytesRemoved'] = sum(r['bytes'] for r in records) - sum(
+        r['bytes'] for r in records if classify(r, info) is None) - report['materialPayloadBytes']
+    report['intentionalCoreOverlays'] = overlays
+    report['freshIndexIgnoreExceptions'] = exceptions
+    report['preservation'] = 'All tracked source bytes and modes are mapped. Root ignore/CI overlays are explicit. No history, ignored cache, firmware download or untracked work is exported.'
+    (core / 'MATERIAL-WORKSPACE.md').write_text(
+        '# Material workspace\n\nThis is a local snapshot for a future new core repository. No repositories or remotes were initialized.\n\n'
+        'Before serving `web/`: `python3 tools/material-workspace.py assemble --profile runtime`.\n'
+        'Before the existing complete validation/rebuild suite: `python3 tools/material-workspace.py assemble --profile full`.\n'
+        'Verify: `python3 tools/material-workspace.py verify --profile full`.\n\n'
+        'Core catalogs, emulator implementations, adapters and tests remain in the core. Every brand has controller, accessory and shared indexes.\n'
+        'The payload folders are ignored by the prospective core. Publish chosen material repositories separately, then register real submodules at the paths in `config/material-workspace.json`. '
+        'Their remote URLs and commit pins must be real before initializing/publishing the new total repository. See `docs/platform/material-repository-layout.md`.\n')
+    generated = [core / LAYOUT, core / 'MATERIAL-WORKSPACE.md']
+    report['generatedCoreBytes'] = sum(path.stat().st_size for path in generated)
+    report['coreCandidateBytes'] = report['coreTrackedPayloadBytes'] + report['generatedCoreBytes']
+    write_json(destination / 'split-report.json', report)
+    return report
+
+
+def load_workspace(root, profile):
+    layout = json.loads(safe_path(root, LAYOUT).read_text())
+    if layout.get('schemaVersion') != 1 or profile not in ('runtime', 'full'):
+        raise ValueError('Unsupported material layout/profile')
+    registry = {module['id']: module for module in layout['modules']}
+    if len(registry) != len(layout['modules']):
+        raise ValueError('Duplicate material module IDs')
+    chosen = {name for name, module in registry.items() if profile == 'full' or module['profile'] == 'runtime'}
+    entries = []
+    targets = set()
+    for name in sorted(chosen):
+        module = registry[name]
+        if module['path'] != module_path(name):
+            raise ValueError('Unexpected material mount path')
+        location = safe_path(root, module['path'])
+        manifest_path = safe_path(location, 'manifest.json')
+        if not manifest_path.is_file():
+            raise ValueError(f'Missing material module {name}; initialize its pinned submodule before assembling')
+        raw = manifest_path.read_bytes()
+        if digest(raw) != module['manifestSha256']:
+            raise ValueError('Material manifest changed; update the reviewed core lock: ' + name)
+        manifest = json.loads(raw)
+        if manifest.get('id') != name or manifest.get('schemaVersion') != 1:
+            raise ValueError('Invalid material manifest identity')
+        for metadata in manifest['metadataFiles']:
+            if metadata['path'] != 'README.md' and not metadata['path'].startswith(('controllers/', 'accessories/', 'shared/')):
+                raise ValueError('Unexpected material index path')
+            checked_file(safe_path(location, metadata['path']), metadata)
+        if not set(manifest.get('dependencies', [])).issubset(chosen):
+            raise ValueError('Missing required material dependency: ' + name)
+        for entry in manifest['files']:
+            target = entry['path']
+            safe_path(root, target)
+            if target in targets:
+                raise ValueError('Duplicate assembled material path: ' + target)
+            targets.add(target)
+            allowed = target.startswith(ARCHIVES) if name == 'research-evidence' else target.startswith((ASSETS, KNOWLEDGE))
+            if not allowed or entry['mode'] not in (0o644, 0o755):
+                raise ValueError('Material module cannot overwrite core code/configuration: ' + target)
+            storage = entry['storage']
+            if storage['module'] not in chosen:
+                raise ValueError('Object belongs to an unavailable material module')
+            source = safe_path(safe_path(root, registry[storage['module']]['path']), storage['path'])
+            if not re.fullmatch(r'[a-f0-9]{64}', entry['sha256']) or not isinstance(entry['bytes'], int) or entry['bytes'] < 0:
+                raise ValueError('Invalid material content receipt')
+            entries.append((entry, source))
+    return layout, entries
+
+
+def checked_file(path, entry):
+    if not path.is_file() or path.stat().st_size != entry['bytes'] or digest(path.read_bytes()) != entry['sha256']:
+        raise ValueError('Material bytes/hash mismatch: ' + entry['path'])
+
+
+def assemble(root, profile):
+    layout, entries = load_workspace(root, profile)
+    # Preflight all objects and all existing outputs before writing any alias.
+    checked = set()
+    for entry, source in entries:
+        identity = (source, entry['sha256'], entry['bytes'])
+        if identity not in checked:
+            checked_file(source, entry)
+            checked.add(identity)
+        target = safe_path(root, entry['path'])
+        if target.exists():
+            checked_file(target, entry)
+    created = 0
+    for entry, source in entries:
+        target = safe_path(root, entry['path'])
+        if not target.exists():
+            copy_bytes(source, target, entry['mode'])
+            created += 1
+    return {'profile': profile, 'materialFiles': len(entries), 'createdFiles': created,
+            'materialBytes': sum(entry['bytes'] for entry, _ in entries),
+            'sourceCommit': layout['sourceCommit'], 'geometryAndSources': 'Original bytes; no model regeneration or lossy transformation.'}
+
+
+def verify(root, profile):
+    layout, entries = load_workspace(root, profile)
+    for entry in layout['coreFiles']:
+        target = safe_path(root, entry['path'])
+        checked_file(target, entry)
+        if target.stat().st_mode & 0o777 != entry['mode']:
+            raise ValueError('Core executable mode mismatch: ' + entry['path'])
+    for entry, source in entries:
+        checked_file(source, entry)
+        target = safe_path(root, entry['path'])
+        checked_file(target, entry)
+        if target.stat().st_mode & 0o777 != entry['mode']:
+            raise ValueError('Assembled executable mode mismatch: ' + entry['path'])
+    return {'profile': profile, 'coreFiles': len(layout['coreFiles']), 'materialFiles': len(entries),
+            'allBytesAndModesVerified': True, 'sourceCommit': layout['sourceCommit']}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=['export', 'assemble', 'verify'])
+    parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--destination', type=Path)
+    parser.add_argument('--profile', choices=['runtime', 'full'], default='runtime')
+    args = parser.parse_args()
+    root = args.root.resolve()
+    if args.command == 'export':
+        if args.destination is None:
+            parser.error('export requires --destination (a new, non-existing directory)')
+        result = export_workspace(root, args.destination.resolve())
+    elif args.command == 'assemble':
+        result = assemble(root, args.profile)
+    else:
+        result = verify(root, args.profile)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, KeyError, AssertionError) as error:
+        print('ERROR: ' + str(error), file=sys.stderr)
+        raise SystemExit(1)
