@@ -170,8 +170,8 @@
     },
     {
       "path": "AIESP-MIGRATION.md",
-      "sha256": "d9062cbd6861fbb73c31983224af7529ebc482cb0512b263bd8cb83e45bcd670",
-      "bytes": 4163,
+      "sha256": "4bb341680a9190af31865e5fba6f9cc2826789eca8ddbe77f46a38868c129762",
+      "bytes": 4160,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "36834ab2af4117ae1432f1527995a52239e390ce0ce5f667fda6b0feaae268be"
@@ -15690,8 +15690,8 @@
     },
     {
       "path": "tools/platform-pages-stage-test.mjs",
-      "sha256": "636e8023e2a0f30259e86249cdda4185e3c068e4d06232b5a1237a8fe8a77d94",
-      "bytes": 12956,
+      "sha256": "3630ba658f6adc1d0fbf57f8805b5a37acc03b6bb018ffaf4ae3fffd183189cb",
+      "bytes": 13496,
       "mode": 420,
       "originalSha256": "74e83a2831ff8b5f4950f8492e02586952f487b262ce3c70da1b4274f565ec3a"
     },
@@ -17331,8 +17331,8 @@
     },
     {
       "path": "tools/stage-platform-pages.mjs",
-      "sha256": "14ef0e92f89dfc5c4111183a775a572251cc28eb30eb3aff7e4aa25adb317227",
-      "bytes": 12646,
+      "sha256": "d7c193e587930ce0db2ddcd6cdc8006edee3c8268d463378cb0ad782730e3b89",
+      "bytes": 13392,
       "mode": 420,
       "originalSha256": "d4b14bfa1e1c622d002c12522253f962ab516822932221b2f4ebb998ad4fd9d6"
     },

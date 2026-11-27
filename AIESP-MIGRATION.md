@@ -7,7 +7,7 @@
 | 仓库 | 挂载路径 | 主控索引 | 配件索引 | 材料包 |
 | --- | --- | ---: | ---: | ---: |
 | [AIESP/waveshare](https://github.com/AIESP/waveshare) | `materials/waveshare` | 407 | 0 | 1222.10 MiB |
-| [AIESP/m5stack](https://github.com/AIESP/m5stack) | `materials/m5stack` | 130 | 215 | 1072.07 MiB |
+| [AIESP/m5stack](https://github.com/AIESP/m5stack) | `materials/m5stack` | 130 | 215 | 1072.10 MiB |
 | [AIESP/seeed](https://github.com/AIESP/seeed) | `materials/seeed` | 48 | 0 | 365.18 MiB |
 | [AIESP/lilygo](https://github.com/AIESP/lilygo) | `materials/lilygo` | 126 | 2 | 149.07 MiB |
 | [AIESP/cloudzao](https://github.com/AIESP/cloudzao) | `materials/cloudzao` | 4 | 0 | 24.73 MiB |
@@ -17,7 +17,7 @@
 
 每品牌包含 `runtime/`、`sources/`，各自保留 `controllers/`、`accessories/`、`shared/`。无配件的目录也保留。10个隐藏Stamp机械SKU归入父主控的visualVariants；U120内部固件目标归LCD配件；原产品、固件和模型ID保留。Metalio按既有资料归属CloudZao。LILYGO无扩展名许可文件同时保留在runtime和Pages。
 
-原快照30839文件 / 4762422951字节；精确去重811523857字节；核心快照约97.82MiB。这是主仓库文件量，全量递归检出仍需保存各品牌资料。
+原快照30839文件 / 4762422951字节；精确去重811523857字节；核心快照约98MiB。这是主仓库文件量，全量递归检出仍需保存各品牌资料。
 
 ## 克隆与维护
 

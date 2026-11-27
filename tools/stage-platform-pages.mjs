@@ -57,6 +57,14 @@ for await(const path of walk(assetsRoot)){
     await access(asset);liveAssets.add(asset);
   }
 }
+// Firmware profiles load pinned symbol ELFs independently of model.json.
+for(const path of assetFiles)if(relative(assetsRoot,path).startsWith('firmware-profiles/')&&path.endsWith('/profile.json')){
+  const profile=JSON.parse(await readFile(path,'utf8')),symbols=profile.symbols;
+  if(!symbols||!/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.elf$/.test(symbols.file||'')||!Number.isSafeInteger(symbols.bytes)||symbols.bytes<=0||symbols.bytes>65536)throw new Error('Invalid firmware profile symbol dependency.');
+  const dependency=assetPath(dirname(path),symbols.file),bytes=await readFile(dependency);
+  if(bytes.length!==symbols.bytes||hash(bytes)!==symbols.sha256)throw new Error('Firmware profile symbol checksum mismatch.');
+  liveAssets.add(dependency);
+}
 // Catalogs may declare local images independently from model textures.
 const collect=value=>{
   if(typeof value==='string'&&/^(?:\.\/)?assets\//.test(value)){

@@ -82,12 +82,16 @@ test('Pages keeps specialized loaders and review photographs while omitting unus
     await put('platform/review-lane-01.js',"const ids=['m5stack-review-test'];");
     await put('platform/assets/m5stack-stopwatch/model.json',JSON.stringify({binary:'geometry.bin',provenance:{source:'retained'}}));
     await put('platform/assets/m5stack-stopwatch/geometry.bin','raw bytes used by the old specialized loader');
+    const symbols=Buffer.from([0x7f,0x45,0x4c,0x46]),profileRoot='platform/assets/firmware-profiles/stackchan-fixture';
+    await put(`${profileRoot}/symbols.elf`,symbols);
+    await put(`${profileRoot}/profile.json`,JSON.stringify({symbols:{file:'symbols.elf',bytes:symbols.length,sha256:createHash('sha256').update(symbols).digest('hex')}}));
     await put('platform/assets/m5stack-review-test/reference-photo.webp','review image');
     for(const name of ['source.step.gz','official.zip','unused-photo.jpg','model-plan.json'])await put(`platform/assets/m5stack-review-test/${name}`,'reconstruction input');
     const receipt=JSON.parse(execFileSync(process.execPath,[script.pathname,source,destination],{encoding:'utf8'}));
     assert.equal(receipt.compressedGeometry.length,0);
     assert.equal(JSON.parse(await readFile(join(destination,'platform/assets/m5stack-stopwatch/model.json'))).binary,'geometry.bin');
     assert.equal(await readFile(join(destination,'platform/assets/m5stack-stopwatch/geometry.bin'),'utf8'),'raw bytes used by the old specialized loader');
+    assert.deepEqual(await readFile(join(destination,profileRoot,'symbols.elf')),symbols,'A pinned firmware runtime dependency is published even when its extension resembles a source artifact');
     for(const name of ['reference-photo.webp','unused-photo.jpg'])await access(join(destination,'platform/assets/m5stack-review-test',name));
     for(const name of ['source.step.gz','official.zip','model-plan.json']){
       await access(join(source,'platform/assets/m5stack-review-test',name));
