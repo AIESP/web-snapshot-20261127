@@ -1,7 +1,10 @@
-# Product platform in this fork
+# AIESP product platform
 
 - Mission: an agent-configurable, human-playable and website-embeddable platform for product-level ESP32 devices.
 - Product adaptation may use up to ten concurrent subagents, subject to the active session's actual tool limit. The primary coordinates integration and user requests; keep controller and accessory adaptation progressing while assigning independent fixes to available lanes. Give each coding lane an isolated worktree and explicit ownership; coordinate shared builds and CPU benchmarks. Save unfinished work before switching assignments; continue each queue one product at a time.
+- Fresh checkout: initialize pinned submodules with `git submodule update --init --recursive`; run `python3 tools/material-workspace.py assemble --profile runtime` before serving and `--profile full` before complete tests/evidence checks. Verify the same profile; after intentional core changes, run `refresh-core-lock` and commit `config/material-workspace.json`. Never add assembled compatibility paths to the core index.
+- Current project: `https://github.com/AIESP/web`; Pages: `https://aiesp.github.io/web/` (root redirects to `platform/`). Pages deploys the triggering snapshot; the separate manual/daily firmware watch refreshes metadata and the core lock before explicitly dispatching Pages.
+- Historical source snapshot and evidence commit IDs belong to `https://github.com/zhuzhe1983/esp-online-tester`; they are not ancestors of this fresh repository. Run legacy baseline-dependent audit tools only against a separately retained original source checkout with explicit source-root/ref options. Do not import its Git history.
 - Platform UI and API: `web/platform/`; current scope and setup: `docs/platform/README.md`.
 - To configure or operate the system, read `skills/esp-online-tester/SKILL.md`. It documents the implemented API; `docs/platform/research/` contains historical drafts.
 - To add or refresh products, modules, 3D assets or remote firmware, read `skills/esp-product-onboarding/SKILL.md`. Prefer manufacturer CAD, retain source timestamps and verify dimensions plus photo overlays.
@@ -46,7 +49,7 @@
 - Keep curated evidence needed to reproduce or challenge a conclusion: source revisions, commands, inputs, artifact hashes, numeric samples, correctness checks, relevant machine/software configuration and limitations. Retain negative results.
 - Minimize personal information before committing. Omit application/process inventories, command lines unrelated to the experiment, login names, hostnames, email addresses, device identifiers and session details. Keep aggregate load or anonymous CPU samples when needed to explain measurement noise. `/Users/alice` and `/home/alice` are normalized labels, not host identities.
 - Review text, JSON, scripts and compressed profiles. Require caller-supplied remote targets in reusable harnesses. Do not retain raw private captures just because they were collected; do not add private originals or backups to Git.
-- Evidence is reproducible facts: commands, inputs, hashes, numbers, outcomes. No agent-session narrative; cite commits that exist in this repository or name the public repository. A new `docs/experiments.md` row goes directly below the previous one (a blank line ends the table).
+- Evidence is reproducible facts: commands, inputs, hashes, numbers, outcomes. No agent-session narrative; cite commits that exist in this repository or name the original public repository for pre-migration commits. A new `docs/experiments.md` row goes directly below the previous one (a blank line ends the table).
 - Document redactions and their effect on evidence. Preserve measured values and historical artifact hashes; when sanitizing an existing receipt, record its original and sanitized file hashes so provenance remains explicit. Follow [the evidence guide](docs/evidence/README.md) and run `node tools/check-evidence-privacy.mjs` before publishing. The pattern check supplements manual review.
 
 # GitHub pull request stacks

@@ -1,10 +1,10 @@
-# ESP Online Tester
+# AIESP · ESP Online Tester
 
 **Agent-configurable. Human-playable. Embeddable.**
 
 A static platform for complete ESP32 products: select a device, attach accessories, load real firmware, play with its controls, and automate the same session. Forked from [mikroverk/esp32sim](https://github.com/mikroverk/esp32sim); the MIT-licensed Rust emulator runs locally in a browser through WebAssembly.
 
-- [Open the platform](https://zhuzhe1983.github.io/esp-online-tester/platform/)
+- [Open the platform](https://aiesp.github.io/web/platform/)
 - [Platform guide and capability boundaries](docs/platform/README.md)
 - [Coding-agent skill](skills/esp-online-tester/SKILL.md)
 - [Contribute products, accessories and firmware](docs/platform/contributing.md)
@@ -12,6 +12,16 @@ A static platform for complete ESP32 products: select a device, attach accessori
 Capability labels are product-specific. The [current platform guide](docs/platform/README.md) records implemented peripherals, verified firmware and remaining limits. A preview or successful configuration is not evidence that firmware ran.
 
 The platform lives under `web/platform/`, shares the upstream emulator in `web/wasm/`, and needs no application server. Private DIY accessory definitions stay in the browser unless explicitly exported or shared. Public catalogs accept pull requests.
+
+## Materials, history and deployment
+
+[AIESP/web](https://github.com/AIESP/web) starts a new Git history from the preserved platform snapshot. Brand repositories are real pinned submodules under `materials/<brand>/`, each with `runtime/` and `sources/`; retained general research is in `archives/research-evidence/`. Keep upstream MIT licensing and manufacturer provenance with their original bytes.
+
+Use `git submodule update --init --recursive` after checkout. Assemble `--profile runtime` before serving the site, or `--profile full` before complete validation and evidence review. Run `python3 tools/material-workspace.py verify --profile full` after full assembly. After intentional core edits, run `python3 tools/material-workspace.py refresh-core-lock` and commit `config/material-workspace.json` with the change.
+
+The live site is [https://aiesp.github.io/web/](https://aiesp.github.io/web/); its root redirects to `platform/` while retaining scene fragments and query parameters. Pages builds the exact triggering commit and stages a hash-verified public tree with a 1,000,000,000-byte limit. Firmware watching remains a separate manual and daily workflow; it refreshes the core lock with metadata changes and dispatches Pages explicitly.
+
+Historical evidence retains its original repository names and commit IDs. Pre-migration IDs, including the source snapshot `cecd0261cfd5f05d47d45057b28a7e3cb8215149`, belong to [zhuzhe1983/esp-online-tester](https://github.com/zhuzhe1983/esp-online-tester), not this new history. Legacy baseline audits that require those objects must use a separately retained original checkout and an explicit source root/ref; do not import old objects into AIESP/web or treat a missing object as new acceptance. Current CI uses assembled evidence and self-contained receipts.
 
 ## LILYGO catalog coverage
 
@@ -22,6 +32,9 @@ The 122 added models use 44 official CAD assemblies or parts and 78 approximate 
 ## Run locally
 
 ```sh
+git clone --recurse-submodules https://github.com/AIESP/web.git
+cd web
+python3 tools/material-workspace.py assemble --profile runtime
 tools/wasm-build.sh
 tools/fetch-demo-assets.sh --no-linux
 python3 -m http.server 8080 --directory web

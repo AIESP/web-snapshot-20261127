@@ -6,6 +6,7 @@ import deviceTools from './en-device-tools.js';
 import cloudzao from './en-cloudzao.js';
 
 export default {
+ "查看设备适配完成度 ↗": "View device adaptation status ↗",
   '不限': 'All brands',
   'M-BUS 2×15 扩展总线': 'M-BUS 2×15 expansion bus',
   'ATOMIC 底部扩展总线': 'ATOMIC bottom expansion bus',
@@ -1199,7 +1200,7 @@ export default {
  "宽 ": "W ",
  "高 ": "H ",
  "厚 ": "D ",
- "当前项目 · esp-online-tester": "This project · esp-online-tester",
+ "当前项目 · AIESP/web": "This project · AIESP/web",
  "forked from · 上游项目": "forked from · upstream project",
  "GitHub 仓库": "GitHub repositories",
  "Skill 操作指南": "Skill guides",

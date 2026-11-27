@@ -40,7 +40,7 @@ const entry = document.entries[0];
 const report = await checkWatchEntry(entry, { fetchImpl: async (url, options) => url.endsWith('firmware-release-snapshot.json')
   ? new Response(JSON.stringify({schemaVersion:'1',entries:[{id:entry.id,upstreamRepo:entry.upstreamRepo,checkedAt:new Date().toISOString(),release:{tag_name:'new-release',html_url:entry.releaseUrl,assets:[]}}]}))
   : new Response(null, { status: 404 }) });
-assert.equal(report.updateAvailable, true); assert.equal(report.state, 'attention'); assert.ok(report.issueUrl.startsWith('https://github.com/zhuzhe1983/esp-online-tester/issues/new?'));
+assert.equal(report.updateAvailable, true); assert.equal(report.state, 'attention'); assert.ok(report.issueUrl.startsWith('https://github.com/AIESP/web/issues/new?'));
 assert.equal(report.metadata.source, 'site-snapshot'); assert.equal(report.metadata.stale, false);
 // Aggregated site snapshots can exceed one ordinary catalog's read budget.
 const aggregateEntry={...entry,catalogTargets:[],assets:[]};

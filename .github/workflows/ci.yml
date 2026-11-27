@@ -25,8 +25,13 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      - name: Migration fixtures and workflow contracts
+        run: |
+          python3 tools/material-workspace.py verify --profile full
+          node --test tools/check-evidence-privacy-test.mjs
+          python3 tools/test-migration-workflows.py
       - name: Evidence privacy patterns
-        run: node tools/check-evidence-privacy.mjs docs/evidence 'docs/platform/evidence/seeed*'
+        run: node tools/check-evidence-privacy.mjs --material-manifest config/material-workspace.json docs/evidence 'docs/platform/evidence/seeed*'
       - name: Retained x5 receipt contracts
         run: |
           node --test docs/evidence/perf-x5-2026-09-22/verify-results.test.mjs

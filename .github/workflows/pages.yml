@@ -1,4 +1,5 @@
 name: pages
+# Deploy only the triggering snapshot. Firmware watching is a separate manual/daily workflow.
 # Build the WebAssembly emulator and publish web/ to GitHub Pages: the emulator, the public demo
 # firmware under web/wasm/fw/public, and what tools/fetch-demo-assets.sh fetches, the same files a
 # local checkout needs: the mask ROM ELFs (Apache-2.0, espressif/esp-rom-elfs), xterm.js for the
@@ -8,8 +9,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '23 3 * * *'
 permissions:
   contents: read
   pages: write
@@ -18,25 +17,20 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  firmware-catalog:
-    permissions:
-      contents: write
-      actions: write
-    uses: ./.github/workflows/check-firmware-update.yml
-    with:
-      ref: ${{ github.sha }}
-      deploy: false
   build:
-    needs: firmware-catalog
     # Playwright 1.57.0 supports Ubuntu 24.04, not the newer ubuntu-latest image.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          ref: ${{ needs.firmware-catalog.outputs.commit_sha }}
+          ref: ${{ github.sha }}
       - name: Assemble pinned material repositories
         run: python3 tools/material-workspace.py assemble --profile full
+      - name: Verify fixed snapshot material hashes and evidence privacy
+        run: |
+          python3 tools/material-workspace.py verify --profile full
+          node tools/check-evidence-privacy.mjs --material-manifest config/material-workspace.json docs/evidence 'docs/platform/evidence/seeed*'
       - uses: actions/setup-node@v4
         with:
           node-version: 24

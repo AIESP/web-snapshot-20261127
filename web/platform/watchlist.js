@@ -1,5 +1,5 @@
 // Remote release metadata only. Firmware payloads are never stored by this watchlist.
-const ISSUE_BASE = 'https://github.com/zhuzhe1983/esp-online-tester/issues/new';
+const ISSUE_BASE = 'https://github.com/AIESP/web/issues/new';
 const MAX_METADATA_BYTES = 2 * 1024 * 1024;
 // The local snapshot aggregates every vendor/SKU; it is not one upstream response.
 export const MAX_RELEASE_SNAPSHOT_BYTES = 8 * 1024 * 1024;

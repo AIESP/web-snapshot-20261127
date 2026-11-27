@@ -39,7 +39,7 @@ try{
  assert.equal((await fetch(helper.origin+'/network-info')).status,200);assert.equal((await fetch(helper.origin+'/network-info',{headers:{origin:'https://evil.invalid'}})).status,403);
  assert.equal((await fetch(helper.origin+'/platform/')).status,200);assert.equal((await fetch(helper.origin+'/../Cargo.toml')).status,404);
  const denied=async(endpoint,origin)=>new Promise((resolve,reject)=>{const u=new URL(endpoint);const req=http.request({hostname:u.hostname,port:u.port,path:u.pathname+u.search,headers:{origin,connection:'Upgrade',upgrade:'websocket','sec-websocket-version':'13','sec-websocket-key':Buffer.alloc(16,1).toString('base64')}},res=>{res.resume();resolve(res.statusCode)});req.on('upgrade',(res,socket)=>{socket.destroy();resolve(101)});req.on('error',reject);req.end();});
- assert.equal(await denied(helper.endpoint,'https://foreign.invalid'),403);assert.equal(await denied(helper.endpoint.replace(/token=.*/, 'token=wrong'),'https://zhuzhe1983.github.io'),403);
+ assert.equal(await denied(helper.endpoint,'https://foreign.invalid'),403);assert.equal(await denied(helper.endpoint.replace(/token=.*/, 'token=wrong'),'https://aiesp.github.io'),403);
  ws=new WebSocket(helper.endpoint);await once(ws,'open');const guest=new Guest(ws);
  // An ARP frame establishes the actual guest MAC before mappings may be opened.
  const arp=Buffer.alloc(28);arp.set([0,1,8,0,6,4,0,1]);mac.copy(arp,8);ip.copy(arp,14);gateway.copy(arp,24);guest.send(Buffer.concat([gwmac,mac,Buffer.from([8,6]),arp]));await wait(()=>guest.status.get(0)?.ready);

@@ -55,7 +55,7 @@ function clientAddress(request,proxyToken) {
   if(!isIP(ip))throw denied('INVALID_CLIENT','Invalid client address');
   return ip.startsWith('::ffff:')?ip.slice(7):ip;
 }
-export async function startNetworkRelay({host='127.0.0.1',port=8788,publicUrl,origins=['https://zhuzhe1983.github.io'],resolver='1.1.1.1',tcpPorts=[80,443,1883,8883],udpPorts=[123],limits={},proxyToken,backend=resolve(ROOT,'target/release/esp-network-backend'),backendFactory=(emit)=>new Backend(backend,0,emit,{resolver})}={}) {
+export async function startNetworkRelay({host='127.0.0.1',port=8788,publicUrl,origins=['https://aiesp.github.io'],resolver='1.1.1.1',tcpPorts=[80,443,1883,8883],udpPorts=[123],limits={},proxyToken,backend=resolve(ROOT,'target/release/esp-network-backend'),backendFactory=(emit)=>new Backend(backend,0,emit,{resolver})}={}) {
   limits={...DEFAULTS,...limits};
   if(!Number.isInteger(port)||port<0||port>65535||!publicIpv4(resolver)||!portList(tcpPorts)||!portList(udpPorts)||Object.keys(limits).some(k=>!(k in DEFAULTS))||Object.values(limits).some(n=>!Number.isSafeInteger(n)||n<1))throw denied('INVALID_CONFIG','Invalid relay limits, ports or public DNS resolver');
   if(!Array.isArray(origins)||!origins.length||origins.some(o=>{try{const u=new URL(o);return u.origin!==o||!['https:','http:'].includes(u.protocol)||u.protocol==='http:'&&!loopback(u.hostname);}catch{return true;}}))throw denied('INVALID_CONFIG','Explicit HTTPS origins are required (HTTP allowed for loopback preview)');
@@ -136,7 +136,7 @@ export async function startNetworkRelay({host='127.0.0.1',port=8788,publicUrl,or
   return {url:base.origin,address:server.address(),capabilities:caps,close:()=>new Promise(resolve=>{clearInterval(timer);tokens.clear();firmwareRelay.close();for(const session of sessions)session.close();server.close(resolve);for(const socket of sockets)socket.destroy();})};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  const env=process.env,options={host:env.RELAY_HOST??'127.0.0.1',port:Number(env.RELAY_PORT??8788),publicUrl:env.RELAY_PUBLIC_URL,origins:(env.RELAY_ORIGINS??'https://zhuzhe1983.github.io').split(',').filter(Boolean),resolver:env.RELAY_DNS??'1.1.1.1',proxyToken:env.RELAY_PROXY_TOKEN,...(env.RELAY_BACKEND?{backend:env.RELAY_BACKEND}:{}),limits:{}};
+  const env=process.env,options={host:env.RELAY_HOST??'127.0.0.1',port:Number(env.RELAY_PORT??8788),publicUrl:env.RELAY_PUBLIC_URL,origins:(env.RELAY_ORIGINS??'https://aiesp.github.io').split(',').filter(Boolean),resolver:env.RELAY_DNS??'1.1.1.1',proxyToken:env.RELAY_PROXY_TOKEN,...(env.RELAY_BACKEND?{backend:env.RELAY_BACKEND}:{}),limits:{}};
   for(const [key,value]of Object.entries(DEFAULTS)){const name='RELAY_'+key.replace(/[A-Z]/g,m=>'_'+m).toUpperCase();options.limits[key]=Number(env[name]??value);}
   for(const [key,name]of [['tcpPorts','RELAY_TCP_PORTS'],['udpPorts','RELAY_UDP_PORTS']])if(env[name]!==undefined)options[key]=env[name].split(',').filter(Boolean).map(Number);
   const relay=await startNetworkRelay(options);console.log(`ESP public network relay listening at ${relay.url}; station egress only; no session tokens are logged.`);for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>void relay.close().then(()=>process.exit(0)));
