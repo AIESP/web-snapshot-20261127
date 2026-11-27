@@ -14992,9 +14992,10 @@
     },
     {
       "path": "tools/platform-card-power-runtime-test.mjs",
-      "sha256": "bb3ebbde9b90584be4c0494471855124515f07642e7e628a071c04a8df8d466e",
-      "bytes": 5727,
-      "mode": 420
+      "sha256": "630e285ca40525557e58693d13765427b30ed6de34d4b7d60be05f55a458c1e8",
+      "bytes": 6043,
+      "mode": 420,
+      "originalSha256": "bb3ebbde9b90584be4c0494471855124515f07642e7e628a071c04a8df8d466e"
     },
     {
       "path": "tools/platform-catalog-budget-test.mjs",

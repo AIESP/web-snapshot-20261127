@@ -28,14 +28,20 @@ test('K146 power input reaches guest I2C voltage, SOC, signed current, charge st
   const scene=createDefaultScene(catalog,'m5stack-k146');scene.firmware=null;await runtime.configure(scene);
   assert.equal((await runtime.capabilities()).environment.power.socRegister,true);
   await runtime.loadFirmware({url:origin+'/diagnostic/power.bin',sha256:hash(image),bootMode:'app-direct'});await runtime.start();
-  async function expect(label,expected,event) {const before=serial(await runtime.observe()).length;const input=event?await runtime.input({type:'power-environment',...POWER_DEFAULT,...event}):null;const state=await wait(runtime,label,s=>serial(s).slice(before).includes(expected));rows.push({label,expected,...(input?{input}:{}),guestTime:state.stats.time});}
+  async function expect(label,expected,event) {
+   // observe() retains a capped serial tail; its length stops increasing once
+   // full. Subscribe before input and match only new guest UART events instead.
+   let fresh='',received=0;const unsubscribe=runtime.subscribe(e=>{if(e.type==='serial'&&e.source==='uart0'){received+=e.data.length;fresh=(fresh+e.data).slice(-65536);}});
+   try {const input=event?await runtime.input({type:'power-environment',...POWER_DEFAULT,...event}):null;const state=await wait(runtime,label,()=>fresh.includes(expected));rows.push({label,expected,...(input?{input}:{}),guestTime:state.stats.time,freshSerialBytes:received});}
+   finally {unsubscribe();}
+  }
   await expect('default virtual cell','POWER v=0410 soc=5800 i=0000 charger=00');
   await expect('injected charging','POWER v=100e soc=1900 i=8000 charger=10',{batteryVoltageUv:3600000,batteryLevelPercent:25,batteryCurrentUa:128000,vbusVoltageUv:5000000,vbusPresent:true,vbusValid:true,charging:true});
   await expect('discharging signed current','POWER v=800c soc=0000 i=38ff charger=00',{batteryVoltageUv:3200000,batteryLevelPercent:0,batteryCurrentUa:-200000});
   await expect('battery disconnected','POWER v=ffff soc=ffff i=ffff charger=00',{batteryPresent:false,charging:true,vbusPresent:true,vbusValid:true,vbusVoltageUv:5000000});
   await expect('battery reconnected','POWER v=6810 soc=6400 i=0000 charger=18',{batteryVoltageUv:4200000,batteryLevelPercent:100,vbusVoltageUv:5000000,vbusPresent:true,vbusValid:true,charging:true});
   await runtime.pause();await runtime.reset();await runtime.start();await expect('reset restores scene stimulus','POWER v=0410 soc=5800 i=0000 charger=00');
-  const receipt={schemaVersion:1,scope:'original-LX7-SRAM-power-probe-real-production-worker-WASM',factoryFirmwareValidation:false,physicalValidation:false,probeSha256:hash(image),probeBytes:image.length,wasmSha256:hash(wasm),romSha256:hash(rom),rows,limits:['No factory firmware bytes were available; its complete boot is not validated.','Explicit external stimuli; no autonomous discharge, electrochemical integration, calibrated charger timing or audio/modem validation.']};
+  const receipt={schemaVersion:1,scope:'original-LX7-SRAM-power-probe-real-production-worker-WASM',factoryFirmwareValidation:false,physicalValidation:false,probeSha256:hash(image),probeBytes:image.length,wasmSha256:hash(wasm),romSha256:hash(rom),rows,limits:['This diagnostic does not execute or validate factory firmware.','Explicit external stimuli; no autonomous discharge, electrochemical integration, calibrated charger timing or audio/modem validation.']};
   t.diagnostic(JSON.stringify(receipt));if(process.env.M5_POWER_RECEIPT)await writeFile(process.env.M5_POWER_RECEIPT,JSON.stringify(receipt,null,2)+'\n');
  }finally {await runtime.dispose();}
 });
