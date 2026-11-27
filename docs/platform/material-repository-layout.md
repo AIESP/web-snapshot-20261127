@@ -1,8 +1,8 @@
 # AIESP 核心与厂商素材维护
 
-`AIESP/web` 保存模拟器、板级实现、平台 UI/API、目录、工具与测试。每个品牌使用一个独立素材仓库，作为 `materials/<brand>` 下的真实 Git submodule；一个品牌仓库同时包含 `runtime/` 和 `sources/`。通用研究与验证资料使用独立的 `archives/research-evidence` submodule。
+`AIESP/web` 保存模拟器、板级实现、平台 UI/API、目录、工具与测试。每个品牌使用一个独立素材仓库，作为 `materials/<brand>` 下的真实 Git submodule；一个品牌仓库同时包含 `runtime/` 和 `sources/`。通用研究与验证资料保留为内部可选归档，使用 `archives/research-evidence` 本地装配路径，不在公开核心中注册 archive gitlink。
 
-`.gitmodules` 记录实际仓库地址，核心 Git 的 `160000` 条目固定素材提交；`config/material-workspace.json` 另行固定 module 清单 SHA-256。两层固定都需要审阅。仓库名是 `AIESP/<brand>`，品牌包括 `waveshare`、`m5stack`、`seeed`、`lilygo`、`cloudzao`、`espressif` 和 `common`；归档仓库为 `AIESP/research-evidence`。实际提交以核心仓库中的 submodule 指针为准。
+`.gitmodules` 记录实际仓库地址，核心 Git 的 `160000` 条目固定素材提交；`config/material-workspace.json` 另行固定 module 清单 SHA-256。两层固定都需要审阅。仓库名是 `AIESP/<brand>`，六个品牌包括 `waveshare`、`m5stack`、`seeed`、`lilygo`、`cloudzao` 和 `espressif`。实际提交以核心仓库中的 submodule 指针为准。
 
 ## 目录与职责
 
@@ -30,13 +30,19 @@ AIESP/web/
         models/<asset-id>/model-plan.json
         objects/                   # CAD、原包和非运行用照片
         manifest.json
-    waveshare/ seeed/ lilygo/ cloudzao/ espressif/ common/
-  archives/research-evidence/       # 独立归档仓库、一个 submodule
+    waveshare/ seeed/ lilygo/ cloudzao/ espressif/
+  archives/research-evidence/       # 可选内部归档，本地装配路径，不是公开 gitlink
 ```
 
 品牌仓库边界不等于 module 边界。`m5stack-runtime`、`m5stack-sources` 等既有 module ID、路径、`manifest.json`、依赖关系及装配接口保持不变；不能在 `materials/m5stack/runtime` 和 `sources` 下再分别注册 submodule。品牌仓库整体检出，`runtime` profile 只读取运行 module；如果本地确实没有来源或归档目录，运行装配仍可独立完成。
 
+知识总索引 `web/platform/knowledge/index.json` 和无品牌的小型共享资料直接留在核心，不再生成 `common-runtime`、`common-sources` 或 common submodule。核心忽略规则只为这些已保留文件设置精确例外，其他装配文件继续忽略。
+
+`assets/firmware-profiles/<profile-id>/` 按各自 `profile.json` 的 `board` 关联核心产品的 `runtime.board`。只有对应产品品牌唯一时才归入该品牌；缺少 profile 元数据、找不到 board 或关联跨品牌时停止导出，不猜成共享材料。运行需要的 `symbols.file` 也进入 runtime。StackChan profile 因 `stackchan` board 对应 M5Stack 产品而归入 M5Stack，不能依据目录名或底层 Espressif 源码另行归类。
+
 每个品牌的两个 module 均保留 `controllers/`、`accessories/`、`shared/` 索引，即使某类为空。实体索引引用核心目录，不是第二套产品定义。产品/配件 ID、固件选项、固件目标与兼容关系以核心 JSON 为准；模型素材的归类不会新增板级能力。
+
+`research-evidence` module ID、装配路径和 manifest hash 仍在核心 layout 中固定，内部来源及提交由授权维护流程固定；访问凭据不进入公开仓库。普通 clone 只递归检出六个品牌，不取得研究归档。需要 full 验收时，授权维护者提供固定版本的内部归档；CI 通过只读 deploy key 单独检出指定私有提交，然后装配 full profile。公开核心不放私有 archive gitlink、公开 Release 下载锁或凭据。
 
 私人 DIY 定义、下载缓存、编译输出、用户 Flash/TF 数据不进入核心或素材仓库。静态发布只需要装配出的普通本地文件，继续支持 GitHub Pages 仓库子路径，不依赖符号链接、运行时 CDN 或动态代理。
 
@@ -66,6 +72,7 @@ git submodule update --init --recursive
 python3 tools/material-workspace.py assemble --profile runtime
 python3 tools/material-workspace.py verify --profile runtime
 # 模型重建、完整测试和核心收据刷新需要全部来源与证据。
+# 先经授权将固定版本的内部归档放到 archives/research-evidence。
 python3 tools/material-workspace.py assemble --profile full
 python3 tools/material-workspace.py verify --profile full
 ```
@@ -87,13 +94,13 @@ git diff -- config/material-workspace.json
 
 命令输出每个文件的前后 hash、字节数、mode 与原始 SHA；无变更时不改写 lock。新增文件标记 `addedAfterImport: true`，没有导入源收据，不虚构 `originalSha256`；以后修改该文件时保留的原始 SHA 只代表其首次登记内容，不属于迁移源快照。命令只写 `config/material-workspace.json`，不会修改源文件、module 清单、索引或 payload。它始终先校验 **full** 素材以及所有已存在的装配副本；来源缺失、清单/index/hash 损坏或已有副本被改动时拒绝刷新。它不要求逻辑路径已全部装配，缺少的副本可以随后正常装配。
 
-`--add-core` 不接受素材、归档、已装配资产/知识、构建与输出目录或 lock 自身；目录也不能作为单个文件登记。提交时将核心改动和审阅后的 lock 放在同一提交。固件元数据更新机器人在保存目录后也执行相同刷新和严格验证，不能在 CI 中跳过 core 完整性检查。新增的生成说明等核心文档也应显式登记；lock 自身必须排除，避免自引用 hash。
+`--add-core` 不接受素材、归档、已装配资产/知识、构建与输出目录或 lock 自身；目录也不能作为单个文件登记。提交时将核心改动和审阅后的 lock 放在同一提交。固件元数据更新机器人在保存目录后也执行相同刷新和严格验证，不能在 CI 中跳过 core 完整性检查。新增的生成说明等核心文档也应显式登记；知识文件只允许精确的 `web/platform/knowledge/index.json` 作为新增 core 路径，其他品牌知识条目仍属于素材，不能通过该选项登记。重新从源快照导出的总索引直接带有原始 core 收据，不标记为迁移后新增文件。lock 自身必须排除，避免自引用 hash。
 
 ## 更新素材仓库
 
 先在对应品牌仓库更新原始材料、索引和 module 清单，检查字节、来源、许可及具体产品验收，再提交并发布品牌仓库。回到核心，更新该品牌 submodule 指针及 `config/material-workspace.json` 中经审阅的 `manifestSha256`；核心刷新命令不会代替这一步，也不会自动接受素材清单变化。然后在干净装配目录还原并验证 full profile，运行相关目录、模型、平台与发布检查，将指针和 lock 一起提交。
 
-核心 `.gitignore` 排除普通素材 payload 和装配副本；真实 submodule 由核心 Git 索引固定。用 `git submodule status` 与 `git ls-files --stage materials archives/research-evidence` 核对注册，不把普通目录误当 submodule，不提交占位 URL，也不覆盖尚未保存的素材目录。
+核心 `.gitignore` 排除普通素材 payload 和装配副本；真实 submodule 由核心 Git 索引固定。用 `git submodule status` 与 `git ls-files --stage materials` 核对六个品牌的注册；`archives/research-evidence` 不应出现公开 gitlink。不把普通目录误当 submodule，不提交占位 URL，也不覆盖尚未保存的素材目录。
 
 ## 从原始快照重新导出
 
@@ -104,4 +111,4 @@ python3 tools/test-material-workspace.py
 python3 tools/material-workspace.py export --root <源快照checkout> --destination <新目录>
 ```
 
-导出结果为 `core/` 和 `split-report.json`，不会自行创建 Git 仓库、远端或 submodule。导出器仅在输出 core 中加入 `.gitignore` 和 CI/Pages 装配引导，输入仓库不变。迁移维护者先比对原始文件收据、角色与权利声明，再保存每品牌仓库及归档仓库，注册真实 submodule。应用已审核的核心迁移修改后，显式刷新当前 core 收据并保留原 SHA；不得在尚未比对原始字节时用刷新掩盖差异。新仓历史从快照开始，旧仓库和其他未合并工作区仍作为恢复与历史来源保留。
+导出结果为 `core/` 和 `split-report.json`，不会自行创建 Git 仓库、远端或 submodule。导出器仅在输出 core 中加入 `.gitignore` 和 CI/Pages 装配引导，输入仓库不变。迁移维护者先比对原始文件收据、角色与权利声明，再保存六个品牌仓库并注册真实 submodule；导出的 archive 是供授权内部留存与验收使用的普通目录，不注册公开 gitlink。应用已审核的核心迁移修改后，显式刷新当前 core 收据并保留原 SHA；不得在尚未比对原始字节时用刷新掩盖差异。新仓历史从快照开始，旧仓库和其他未合并工作区仍作为恢复与历史来源保留。

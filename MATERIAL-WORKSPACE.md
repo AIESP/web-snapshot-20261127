@@ -1,8 +1,8 @@
 # AIESP material workspace
 
-The AIESP/web core mounts one pinned Git submodule per brand at `materials/<brand>`. Each brand repository contains `runtime/` and `sources/`; `archives/research-evidence` is a separate pinned archive submodule. The module IDs and manifest paths in `config/material-workspace.json` remain stable.
+The AIESP/web core mounts one pinned Git submodule per brand at `materials/<brand>`. Each brand repository contains `runtime/` and `sources/`; the six brands are M5Stack, Waveshare, Seeed, LILYGO, CloudZao and Espressif. Small unbranded shared files, including `web/platform/knowledge/index.json`, remain in core. `archives/research-evidence` is an optional internal archive at a pinned private revision, without a public archive gitlink or Release download lock. The module IDs and manifest paths in `config/material-workspace.json` remain stable.
 
-After cloning, run `git submodule update --init --recursive`. Before serving `web/`, run `python3 tools/material-workspace.py assemble --profile runtime`. Before rebuilding models or running the complete validation suite, assemble `--profile full`. Check the result with `python3 tools/material-workspace.py verify --profile full`.
+After cloning, run `git submodule update --init --recursive`. Before serving `web/`, run `python3 tools/material-workspace.py assemble --profile runtime`. Before rebuilding models or running the complete validation suite, obtain the authorized pinned internal archive at `archives/research-evidence` and then assemble `--profile full`. Authorized CI checks it out separately with a read-only deploy key. The runtime profile does not require the research archive. Check the result with `python3 tools/material-workspace.py verify --profile full`.
 
 Core catalogs, emulator implementations, adapters and tests remain in the core. Brand controller, accessory and shared indexes reference those catalogs; hidden mechanical SKUs are retained under their parent controller as `visualVariants`, without changing product or firmware IDs.
 

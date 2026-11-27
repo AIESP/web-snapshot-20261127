@@ -431,5 +431,93 @@ class MaterialWorkspaceTests(unittest.TestCase):
         self.assertEqual((self.core / workspace.LAYOUT).read_bytes(), original)
 
 
+    def test_profile_board_ownership_and_shared_core_files_round_trip_without_common_modules(self):
+        catalog = json.loads((self.source / 'web/platform/catalog/products.json').read_text())
+        for product in catalog['items']:
+            product['runtime'] = {'board': 'stackchan' if product['manufacturer'] == 'M5Stack' else 'wave-fixture'}
+        self.json('web/platform/catalog/products.json', catalog)
+        profiles = {'stackchan-factory-1.5.1': ('stackchan', 'm5stack'),
+                    'unprefixed-wave-profile': ('wave-fixture', 'waveshare')}
+        for identity, (board, _) in profiles.items():
+            self.json(workspace.FIRMWARE_PROFILES + identity + '/profile.json',
+                      {'schemaVersion': 1, 'id': identity, 'board': board, 'symbols': {'file': 'symbols.elf'}})
+            self.json(workspace.FIRMWARE_PROFILES + identity + '/provenance.json', {'board': board})
+            self.put(workspace.FIRMWARE_PROFILES + identity + '/README.md', 'Exact firmware profile\n')
+            self.put(workspace.FIRMWARE_PROFILES + identity + '/symbols.elf', b'non-executable symbol table ' + identity.encode())
+        self.json(workspace.KNOWLEDGE_INDEX, {'items': ['waveshare-board', 'm5stack-u202']})
+        shared_path = workspace.ASSETS + 'shared-ui/nested/logo.png'
+        self.put(shared_path, b'core shared visual')
+        self.git('add', '--force', 'web/platform/catalog', 'web/platform/assets', 'web/platform/knowledge')
+        self.git('commit', '-qm', 'fixture firmware profile ownership and core shared files')
+        destination = self.base / 'profile-ownership'
+        report = workspace.export_workspace(self.source, destination)
+        core = destination / 'core'
+        lock = json.loads((core / workspace.LAYOUT).read_text())
+        self.assertFalse((core / 'materials/common').exists())
+        self.assertFalse(any(item['id'].startswith('common') for item in report['brands'] + lock['modules']))
+        records = {item['path']: item for item in lock['coreFiles']}
+        for path in (workspace.KNOWLEDGE_INDEX, shared_path):
+            self.assertIn(path, records)
+            self.assertNotIn('addedAfterImport', records[path])
+            self.assertEqual((core / path).read_bytes(), (self.source / path).read_bytes())
+        for identity, (_, brand) in profiles.items():
+            manifest = json.loads((core / workspace.module_path(brand + '-runtime') / 'manifest.json').read_text())
+            profile_files = [entry for entry in manifest['files']
+                             if entry['path'].startswith(workspace.FIRMWARE_PROFILES + identity + '/')]
+            self.assertEqual(len(profile_files), 4)
+        # A fresh Git index tracks only the explicit shared exceptions. Sibling
+        # generated aliases stay ignored even inside an opened shared directory.
+        (core / (workspace.ASSETS + 'shared-ui/nested/generated.bin')).write_bytes(b'local generated sibling')
+        metadata = self.base / 'profile-index.git'
+        subprocess.run(['git', 'init', '--bare', '-q', str(metadata)], check=True)
+        command = ['git', '--git-dir=' + str(metadata), '--work-tree=' + str(core)]
+        names = set(subprocess.check_output(command + ['ls-files', '--others', '--exclude-standard', '-z'],
+                                            cwd=core).decode().split('\0'))
+        self.assertIn(workspace.KNOWLEDGE_INDEX, names)
+        self.assertIn(shared_path, names)
+        self.assertNotIn(workspace.ASSETS + 'shared-ui/nested/generated.bin', names)
+        self.assertFalse(any(name.startswith('materials/') for name in names))
+        workspace.assemble(core, 'runtime')
+        self.assertTrue(workspace.verify(core, 'runtime')['allBytesAndModesVerified'])
+        for identity in profiles:
+            for filename in ('README.md', 'profile.json', 'provenance.json', 'symbols.elf'):
+                relative = workspace.FIRMWARE_PROFILES + identity + '/' + filename
+                self.assertEqual((core / relative).read_bytes(), (self.source / relative).read_bytes())
+        workspace.assemble(core, 'full')
+        self.assertTrue(workspace.verify(core, 'full')['allBytesAndModesVerified'])
+        self.assertEqual(workspace.refresh_core_lock(core)['changedCoreFiles'], 0)
+
+    def test_profile_ownership_refuses_missing_unknown_or_cross_brand_board_evidence(self):
+        identity = 'unowned-profile'
+        prefix = workspace.FIRMWARE_PROFILES + identity + '/'
+        self.put(prefix + 'symbols.elf', b'fixture symbols')
+        records = [{'path': row.decode()} for row in self.git('ls-files', '-z').split(b'\0') if row]
+        records.append({'path': prefix + 'symbols.elf'})
+        with self.assertRaisesRegex(ValueError, 'tracked ownership metadata'):
+            workspace.inventory(self.source, records)
+        self.json(prefix + 'profile.json', {'schemaVersion': 1, 'id': identity, 'board': 'unknown'})
+        records.append({'path': prefix + 'profile.json'})
+        with self.assertRaisesRegex(ValueError, 'unambiguous catalog board brand'):
+            workspace.inventory(self.source, records)
+        catalog = json.loads((self.source / 'web/platform/catalog/products.json').read_text())
+        for product in catalog['items']:
+            product['runtime'] = {'board': 'shared-board'}
+        self.json('web/platform/catalog/products.json', catalog)
+        self.json(prefix + 'profile.json', {'schemaVersion': 1, 'id': identity, 'board': 'shared-board'})
+        with self.assertRaisesRegex(ValueError, 'unambiguous catalog board brand'):
+            workspace.inventory(self.source, records)
+
+    def test_core_refresh_accepts_only_the_exact_shared_knowledge_index_addition(self):
+        path = self.core / workspace.KNOWLEDGE_INDEX
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{"items": []}\n')
+        result = workspace.refresh_core_lock(self.core, [workspace.KNOWLEDGE_INDEX])
+        self.assertEqual(result['changedCoreFiles'], 1)
+        other = self.core / (workspace.KNOWLEDGE + 'other.json')
+        other.write_text('{}\n')
+        with self.assertRaisesRegex(ValueError, 'material, generated, archive or self'):
+            workspace.refresh_core_lock(self.core, [workspace.KNOWLEDGE + 'other.json'])
+
+
 if __name__ == '__main__':
     unittest.main()

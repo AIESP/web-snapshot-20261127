@@ -24,10 +24,11 @@ BRANDS = {
     'lilygo': {'name': 'LILYGO', 'prefixes': ['lilygo-']},
     'cloudzao': {'name': 'CloudZao', 'prefixes': ['cloudzao-', 'metalio-']},
     'espressif': {'name': 'Espressif', 'prefixes': ['espressif-']},
-    'common': {'name': 'Common', 'prefixes': []},
 }
 ASSETS = 'web/platform/assets/'
 KNOWLEDGE = 'web/platform/knowledge/'
+KNOWLEDGE_INDEX = KNOWLEDGE + 'index.json'
+FIRMWARE_PROFILES = ASSETS + 'firmware-profiles/'
 LAYOUT = 'config/material-workspace.json'
 
 
@@ -105,7 +106,7 @@ def brand_for(name):
     for slug, brand in BRANDS.items():
         if any(name.lower().startswith(prefix) for prefix in brand['prefixes']):
             return slug
-    return 'common'
+    return None
 
 
 def asset_reference(value):
@@ -116,7 +117,7 @@ def asset_reference(value):
 
 def inventory(root, records):
     paths = {r['path'] for r in records}
-    folders = {p.split('/')[3] for p in paths if p.startswith(ASSETS)}
+    folders = {p.split('/')[3] for p in paths if p.startswith(ASSETS) and not p.startswith(FIRMWARE_PROFILES)}
     owners = collections.defaultdict(list)
     entities = {brand: {'controllers': [], 'accessories': []} for brand in BRANDS}
     name_brands = {v['name']: k for k, v in BRANDS.items()}
@@ -125,6 +126,7 @@ def inventory(root, records):
     if overrides.get('schemaVersion') != 1:
         raise ValueError('Unsupported material role overrides')
     product_ids = set()
+    board_brands = collections.defaultdict(set)
     visual_variants = []
     live = set()
     for catalog, role in [('products', 'controllers'), ('accessories', 'accessories')]:
@@ -138,6 +140,9 @@ def inventory(root, records):
                 raise ValueError('Unmapped manufacturer: ' + str(item.get('manufacturer')))
             if catalog == 'products':
                 product_ids.add(identity)
+                board = (item.get('runtime') or {}).get('board')
+                if board:
+                    board_brands[board].add(brand)
             override = overrides['products'].get(identity) if catalog == 'products' else None
             roles = override['roles'] if override else [role]
             if not roles or len(roles) != len(set(roles)) or not set(roles).issubset({'controllers', 'accessories'}):
@@ -153,7 +158,8 @@ def inventory(root, records):
                 reference = asset_reference(value)
                 if reference:
                     live.add(reference)
-                    owned.add(reference.split('/')[3])
+                    if not reference.startswith(FIRMWARE_PROFILES):
+                        owned.add(reference.split('/')[3])
             entity = {'id': identity, 'name': item.get('name'), 'sku': item.get('sku'),
                       'catalog': f'web/platform/catalog/{catalog}.json', 'assetFolders': sorted(owned),
                       'knowledgeUrl': item.get('knowledgeUrl'), 'catalogRoles': item.get('catalogRoles'),
@@ -220,6 +226,30 @@ def inventory(root, records):
         if len(brands) > 1:
             raise ValueError('Cross-brand model needs an explicit common-material policy: ' + folder)
         folder_brands[folder] = next(iter(brands)) if brands else brand_for(folder)
+    profile_brands = {}
+    for identity in sorted({p.removeprefix(FIRMWARE_PROFILES).split('/')[0]
+                            for p in paths if p.startswith(FIRMWARE_PROFILES)}):
+        profile_path = FIRMWARE_PROFILES + identity + '/profile.json'
+        if profile_path not in paths:
+            raise ValueError('Firmware profile needs tracked ownership metadata: ' + profile_path)
+        profile = json.loads(safe_path(root, profile_path).read_text())
+        if profile.get('schemaVersion') != 1 or profile.get('id') != identity:
+            raise ValueError('Invalid firmware profile ownership metadata: ' + profile_path)
+        board = profile.get('board')
+        if not isinstance(board, str) or not board or len(board_brands.get(board, set())) != 1:
+            raise ValueError('Firmware profile needs one unambiguous catalog board brand: ' + identity)
+        profile_brands[identity] = next(iter(board_brands[board]))
+        # Symbol tables are consumed by the runtime, even without an image/model
+        # extension. Do not put them in the optional sources module.
+        symbols = profile.get('symbols')
+        if isinstance(symbols, dict) and symbols.get('file'):
+            if not isinstance(symbols['file'], str):
+                raise ValueError('Invalid firmware profile dependency: ' + identity)
+            dependency = str(PurePosixPath(profile_path).parent / symbols['file'])
+            safe_path(root, dependency)
+            if dependency not in paths:
+                raise ValueError('Missing tracked firmware profile dependency: ' + dependency)
+            live.add(dependency)
     for path in paths:
         if not path.startswith(ASSETS) or not path.endswith('/model.json'):
             continue
@@ -259,6 +289,7 @@ def inventory(root, records):
             retained.update(re.findall(r'[\'"](m5stack-[a-z0-9-]+)[\'"]', (root / path).read_text()))
     live.update({ASSETS + 'm5stack-stopwatch/source.stl', ASSETS + 'm5stack-papermono/source.stl'} & paths)
     return {'entities': entities, 'owners': dict(owners), 'folderBrands': folder_brands,
+            'profileBrands': profile_brands,
             'live': live, 'reviewImages': retained}
 
 
@@ -266,12 +297,18 @@ def classify(record, info):
     path = record['path']
     if path.startswith(ARCHIVES):
         return 'research-evidence'
+    if path == KNOWLEDGE_INDEX:
+        return None
     if path.startswith(KNOWLEDGE):
-        return brand_for(PurePosixPath(path).stem) + '-runtime'
+        brand = brand_for(PurePosixPath(path).stem)
+        return brand + '-runtime' if brand else None
     if not path.startswith(ASSETS):
         return None
     folder = path.split('/')[3]
-    brand = info['folderBrands'][folder]
+    brand = (info['profileBrands'][path.removeprefix(FIRMWARE_PROFILES).split('/')[0]]
+             if path.startswith(FIRMWARE_PROFILES) else info['folderBrands'][folder])
+    if brand is None:
+        return None
     name = PurePosixPath(path).name
     rights = bool(re.fullmatch(r'(?:licen[cs]e|notice|copying|copyright|rights)(?:[._-].*)?', name, re.I))
     runtime = path in info['live'] or rights or bool(re.search(r'\.(?:json(?:\.gz)?|md|txt|svg)$', name, re.I))
@@ -286,7 +323,9 @@ def module_path(module):
     if module == 'research-evidence':
         return 'archives/research-evidence'
     brand, kind = module.rsplit('-', 1)
-    if brand not in BRANDS or kind not in ('runtime', 'sources'):
+    # Old exported snapshots may still contain common modules. New exports keep
+    # unbranded shared files in core and never generate these legacy modules.
+    if brand not in {*BRANDS, 'common'} or kind not in ('runtime', 'sources'):
         raise ValueError('Unknown material module: ' + module)
     return f'materials/{brand}/{kind}'
 
@@ -305,7 +344,7 @@ def storage_name(record):
 
 def module_readme(module):
     if module == 'research-evidence':
-        return '# Research and verification archive\n\nOptional retained research/evidence; no Git history or local download caches.\nRestore logical paths with `material-workspace.py assemble --profile full`.\n'
+        return '# Research and verification archive\n\nOptional internal research/evidence supplied by authorized maintainers or CI at a fixed private revision, not a public Git submodule or Release download. No Git history or local download caches.\nRestore logical paths with `material-workspace.py assemble --profile full`.\n'
     brand, kind = module.rsplit('-', 1)
     return (f'# {BRANDS[brand]["name"]} {kind}\n\n'
             'This module is part of the AIESP brand repository containing both `runtime/` and `sources/`.\n'
@@ -321,11 +360,17 @@ def material_workspace_readme():
     return ('# AIESP material workspace\n\n'
             'The AIESP/web core mounts one pinned Git submodule per brand at `materials/<brand>`. '
             'Each brand repository contains `runtime/` and `sources/`; '
-            '`archives/research-evidence` is a separate pinned archive submodule. '
+            'the six brands are M5Stack, Waveshare, Seeed, LILYGO, CloudZao and Espressif. '
+            'Small unbranded shared files, including `web/platform/knowledge/index.json`, remain in core. '
+            '`archives/research-evidence` is an optional internal archive at a pinned private revision, '
+            'without a public archive gitlink or Release download lock. '
             'The module IDs and manifest paths in `config/material-workspace.json` remain stable.\n\n'
             'After cloning, run `git submodule update --init --recursive`. '
             'Before serving `web/`, run `python3 tools/material-workspace.py assemble --profile runtime`. '
-            'Before rebuilding models or running the complete validation suite, assemble `--profile full`. '
+            'Before rebuilding models or running the complete validation suite, obtain the authorized pinned '
+            'internal archive at `archives/research-evidence` and then assemble `--profile full`. '
+            'Authorized CI checks it out separately with a read-only deploy key. '
+            'The runtime profile does not require the research archive. '
             'Check the result with `python3 tools/material-workspace.py verify --profile full`.\n\n'
             'Core catalogs, emulator implementations, adapters and tests remain in the core. '
             'Brand controller, accessory and shared indexes reference those catalogs; hidden mechanical SKUs '
@@ -373,7 +418,7 @@ def bootstrap_workflow(data):
 
 def core_ignore_rules(root, core_records):
     extra = ('\n# Material module payloads and assembled compatibility paths\n/materials/\n/archives/research-evidence/\n'
-             '/web/platform/assets/\n/web/platform/knowledge/\n' + ''.join('/' + p + '\n' for p in ARCHIVES))
+             '/web/platform/assets/*\n/web/platform/knowledge/*\n' + ''.join('/' + p + '\n' for p in ARCHIVES))
     # A fresh index does not inherit the old repository's already-tracked
     # exceptions (for example the documentation PNG logos).
     ignored = subprocess.run(['git', 'check-ignore', '--no-index', '--stdin', '-z'], cwd=root,
@@ -381,10 +426,23 @@ def core_ignore_rules(root, core_records):
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if ignored.returncode not in (0, 1):
         raise ValueError('Cannot inspect fresh-index ignore rules')
-    exceptions = [name.decode() for name in ignored.stdout.split(b'\0') if name]
+    exceptions = sorted({name.decode() for name in ignored.stdout.split(b'\0') if name} |
+                        {row['path'] for row in core_records if row['path'].startswith((ASSETS, KNOWLEDGE))})
     if exceptions:
         extra += '\n# Preserve explicitly tracked inputs in the new initial index.\n'
+        opened = set()
         for name in exceptions:
+            # Open only the directories leading to a retained core shared file,
+            # while keeping other assembled files in those directories ignored.
+            parents = list(reversed(PurePosixPath(name).parents))
+            for parent in parents:
+                directory = parent.as_posix() + '/'
+                if (directory.startswith((ASSETS, KNOWLEDGE)) and directory not in (ASSETS, KNOWLEDGE)
+                        and directory not in opened):
+                    opened.add(directory)
+                    for character in '*?[] ':
+                        directory = directory.replace(character, '\\' + character)
+                    extra += '!/' + directory + '\n/' + directory + '*\n'
             for character in '*?[] ':
                 name = name.replace(character, '\\' + character)
             extra += '!/' + name + '\n'
@@ -602,9 +660,14 @@ def verify(root, profile):
             'allBytesAndModesVerified': True, 'sourceCommit': layout['sourceCommit']}
 
 
-def core_path(root, name):
+def core_path(root, name, retained_shared=False):
     path = safe_path(root, name)
-    if (name == LAYOUT or name.startswith((ASSETS, KNOWLEDGE) + ARCHIVES) or
+    shared_file = retained_shared and (
+        (name.startswith(ASSETS) and not name.startswith(FIRMWARE_PROFILES) and
+         brand_for(name.split('/')[3]) is None) or
+        (name.startswith(KNOWLEDGE) and brand_for(PurePosixPath(name).stem) is None))
+    if (name == LAYOUT or name.startswith(ARCHIVES) or
+            (name.startswith((ASSETS, KNOWLEDGE)) and name != KNOWLEDGE_INDEX and not shared_file) or
             PurePosixPath(name).parts[0] in ('.git', '.butler', 'materials', 'archives',
                                            'target', 'output', 'dist', 'node_modules')):
         raise ValueError('Core lock cannot include material, generated, archive or self paths: ' + name)
@@ -637,7 +700,7 @@ def refresh_core_lock(root, add_core=()):
     changes = []
     refreshed = []
     for entry in layout['coreFiles']:
-        path = core_path(root, entry['path'])
+        path = core_path(root, entry['path'], retained_shared=True)
         current = {'sha256': digest(path.read_bytes()), 'bytes': path.stat().st_size,
                    'mode': path.stat().st_mode & 0o777}
         previous = {key: entry[key] for key in current}
